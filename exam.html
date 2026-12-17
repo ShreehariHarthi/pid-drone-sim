@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control Engineering Final Examination (30 Marks) | Chanakya University</title>
+<style>
+  :root {
+    --navy: #0f2942; --navy-dark: #091b2d; --blue: #1d4ed8; --blue-bg: #eff6ff;
+    --bg: #f4f7fb; --card: #ffffff; --border: #d8e1ec; --muted: #52657a;
+    --green: #15803d; --green-bg: #ecfdf5; --amber: #b45309; --amber-bg: #fffbeb;
+    --red: #b91c1c; --red-bg: #fef2f2;
+    --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--navy); font-family: var(--sans); min-height: 100vh; overflow-x: hidden; }
+  .mono { font-family: var(--mono); }
+  .hidden { display: none !important; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 16px; border-radius: 8px; border: 1px solid transparent;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.14s ease;
+    font-family: var(--sans); text-decoration: none;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--blue); }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-blue:hover:not(:disabled) { background: #1e40af; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:hover:not(:disabled) { background: #166534; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-red:hover:not(:disabled) { background: #991b1b; }
+  .btn-outline { background: #fff; color: var(--navy); border-color: #c2cfe0; }
+  .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+  .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+  /* Form inputs */
+  .input, .select {
+    width: 100%; padding: 8px 11px; border-radius: 8px; border: 1px solid #c5d1e0;
+    background: #f8fafc; color: var(--navy); font-size: 13px; font-family: var(--sans);
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .input:focus, .select:focus { outline: none; background: #fff; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29,78,216,0.1); }
+  .input-mono { font-family: var(--mono); font-weight: 600; }
+
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    background: #dbe3ee; border-radius: 99px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--blue); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(15,41,66,0.35); cursor: pointer;
+  }
+
+  /* Layout & Cards */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 1px 3px rgba(15,41,66,0.05); }
+  .card-pad { padding: 20px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid #bfdbfe; }
+  .badge-green { background: var(--green-bg); color: var(--green); border: 1px solid #a7f3d0; }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
+  .badge-red { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+  .badge-navy { background: #e8eef6; color: var(--navy); border: 1px solid #cbd7e6; }
+
+  /* Exam Top Bar */
+  .exam-header {
+    position: sticky; top: 0; z-index: 40; background: var(--navy); color: #fff;
+    border-bottom: 3px solid var(--blue); padding: 10px 18px;
+  }
+  .exam-header-inner {
+    max-width: 1660px; margin: 0 auto; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab-btn {
+    padding: 7px 13px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08); color: #dbeafe; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: 0.14s;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
+  .tab-btn.active { background: var(--blue); border-color: #60a5fa; color: #fff; }
+
+  .timer-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 8px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    font-family: var(--mono); font-size: 14px; font-weight: 800; color: #fff;
+  }
+  .timer-pill.warn { background: #b91c1c; border-color: #fca5a5; animation: pulseWarn 1s infinite; }
+  @keyframes pulseWarn { 0%,100% { opacity: 1; } 50% { opacity: 0.78; } }
+
+  /* Responsive Grids */
+  .wrap { max-width: 1640px; margin: 0 auto; padding: 16px 18px 28px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  .col-4 { grid-column: span 4; }
+  .col-5 { grid-column: span 5; }
+  .col-6 { grid-column: span 6; }
+  .col-7 { grid-column: span 7; }
+  .col-8 { grid-column: span 8; }
+  .col-12 { grid-column: span 12; }
+  @media (max-width: 1024px) {
+    .grid-2, .grid-12 { grid-template-columns: 1fr; }
+    .col-4, .col-5, .col-6, .col-7, .col-8, .col-12 { grid-column: span 1; }
+  }
+
+  .field-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .field-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .field-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 640px) { .field-grid-2, .field-grid-3, .field-grid-4 { grid-template-columns: 1fr; } }
+
+  .label-sm { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .q-stack { display: flex; flex-direction: column; gap: 13px; }
+  .q-item { display: flex; flex-direction: column; gap: 5px; }
+  .q-label { display: block; font-size: 13.5px; font-weight: 700; color: var(--navy); line-height: 1.45; }
+  .q-marks { font-size: 11.5px; font-weight: 700; color: var(--blue); margin-left: 4px; }
+  .routh-cell-wrap { display: flex; align-items: center; gap: 6px; justify-content: center; }
+  .routh-cell-tag { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+  /* LaTeX-Style Offline Math Formula Sheet Typography */
+  .formula-section {
+    background: #ffffff; border: 1px solid var(--border); border-left: 4px solid var(--blue);
+    border-radius: 12px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .formula-heading {
+    font-size: 13px; font-weight: 800; color: var(--navy); letter-spacing: 0.02em;
+    border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;
+  }
+  .formula-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 6px 10px; background: #f8fafc; border-radius: 8px;
+  }
+  .formula-desc { font-size: 12.5px; font-weight: 700; color: var(--muted); min-width: 190px; }
+  .formula-math {
+    font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
+    font-size: 16.5px; color: var(--navy); line-height: 1.5;
+  }
+  .formula-math math { font-size: 16.5px; }
+  .eq-box {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--blue);
+    border-radius: 10px; padding: 11px 14px; font-family: var(--mono); font-size: 13.5px;
+    font-weight: 700; color: var(--navy); overflow-x: auto;
+  }
+  .notice-amber { background: var(--amber-bg); border: 1px solid #fcd34d; border-radius: 10px; padding: 11px 14px; font-size: 12.5px; color: #78350f; line-height: 1.5; }
+  .notice-blue { background: var(--blue-bg); border: 1px solid #bfdbfe; border-radius: 10px; padding: 11px 14px; font-size: 12.5px; color: var(--navy); line-height: 1.5; }
+  .notice-red { background: var(--red-bg); border: 1px solid #fecaca; border-radius: 10px; padding: 11px 14px; font-size: 12.5px; color: var(--red); line-height: 1.5; }
+
+  /* Canvas containers */
+  .canvas-box { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Routh Table */
+  .routh-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; }
+  .routh-table th, .routh-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: center; }
+  .routh-table th { background: #f1f5f9; color: var(--navy); font-weight: 800; }
+  .routh-row-lbl { background: #eff6ff; color: var(--blue); font-weight: 800; width: 72px; }
+
+  /* Modals & Security Lockout */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(9,27,45,0.68); backdrop-filter: blur(2px);
+    display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 90;
+  }
+  .modal-card {
+    background: #fff; border-radius: 16px; max-width: 780px; width: 100%;
+    max-height: 88vh; overflow-y: auto; padding: 24px; box-shadow: 0 24px 56px rgba(0,0,0,0.35);
+  }
+  .lockout-overlay {
+    position: fixed; inset: 0; background: rgba(127, 29, 29, 0.97); color: #fff;
+    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 200;
+  }
+  .lockout-card {
+    background: #ffffff; color: var(--navy); border-radius: 16px; max-width: 480px; width: 100%;
+    padding: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); border-top: 6px solid var(--red);
+  }
+
+  /* Print Rules */
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff !important; }
+    .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PHASE 0: AUTHORIZED EXAM GATEWAY (SESSION CODE + ROSTER VERIFICATION)
+     ════════════════════════════════════════════════════════════════════════ -->
+<section id="gatewayView" class="no-print" style="min-height:100vh; display:flex; flex-direction:column; justify-content:space-between; padding:22px;">
+  <div style="max-width:1060px; width:100%; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid var(--border); padding-bottom:12px;">
+    <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted);">
+      <span id="gwConnDot" style="width:9px; height:9px; border-radius:50%; background:#94a3b8; display:inline-block;"></span>
+      <span id="gwConnText" class="mono">Initializing Exam Engine...</span>
+    </div>
+    <span class="badge badge-navy mono">DURATION: 120 MIN &bull; 30 MARKS</span>
+  </div>
+
+  <div class="card" style="max-width:1060px; width:100%; margin:24px auto; overflow:hidden; display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));">
+    <!-- Left Academic Specification Panel -->
+    <div style="background:var(--navy); color:#fff; padding:32px; display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div style="font-size:11px; font-weight:800; letter-spacing:0.2em; color:#93c5fd;">CHANAKYA UNIVERSITY</div>
+        <div style="display:inline-block; margin-top:8px; padding:4px 10px; border-radius:6px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); font-size:12px; font-weight:700;">
+          Course: Control Engineering &bull; Final Practical &amp; Analytical Exam
+        </div>
+        <h1 style="margin:18px 0 10px; font-size:26px; line-height:1.25;">UAV Avionics &amp; Flight Control Qualification Exam</h1>
+        <p style="font-size:13.5px; color:#cbd5e1; line-height:1.6; margin:0 0 20px;">
+          Complete all three engineering qualification benches within <strong>120 minutes</strong>. Every candidate is assigned mathematically unique physical parameters seeded to their University Roll Number.
+        </p>
+
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:12.5px;">
+          <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:11px 13px;">
+            <strong style="color:#93c5fd;">PS 1 (10 Marks):</strong> Time-Domain Specifications — 1st-Order Oscilloscope ID &amp; 2nd-Order Gimbal Design with live <em>s</em>-Plane Pole Map.
+          </div>
+          <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:11px 13px;">
+            <strong style="color:#93c5fd;">PS 2 (10 Marks):</strong> PID Controller Design — Analytical Gains &amp; Autonomous Payload-Drop Altitude Flight.
+          </div>
+          <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:11px 13px;">
+            <strong style="color:#93c5fd;">PS 3 (10 Marks):</strong> Stability Analysis — 3rd-Order Marginal Stability Scope &amp; 4th-Order Routh-Hurwitz Null-Row Array.
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.15); font-size:12px; color:#cbd5e1;">
+        Instructor: <strong style="color:#fff;">Prof. Shreehari H S</strong> &bull; Proctored Fullscreen Mode
+      </div>
+    </div>
+
+    <!-- Right Candidate Login Panel -->
+    <div style="padding:32px; background:#fff; display:flex; flex-direction:column; justify-content:center;">
+      <h2 style="margin:0 0 6px; font-size:20px;">Candidate Authentication</h2>
+      <p style="margin:0 0 18px; font-size:12.5px; color:var(--muted);">
+        Enter your official Roll Number, Registered Email ID, Full Name, and the Session Access Code announced by the invigilator.
+      </p>
+
+      <form id="examLoginForm" onsubmit="handleExamStart(event)" style="display:flex; flex-direction:column; gap:13px;">
+        <div>
+          <label class="label-sm" for="inRoll">University Roll Number</label>
+          <input id="inRoll" class="input input-mono" type="text" required placeholder="e.g., 24UG00315" autocomplete="off" style="text-transform:uppercase;">
+        </div>
+        <div>
+          <label class="label-sm" for="inEmail">Registered Email ID</label>
+          <input id="inEmail" class="input" type="email" required placeholder="student@chanakyauniversity.edu.in" autocomplete="off">
+        </div>
+        <div>
+          <label class="label-sm" for="inName">Full Name</label>
+          <input id="inName" class="input" type="text" required placeholder="Enter your full name" autocomplete="off">
+        </div>
+        <div>
+          <label class="label-sm" for="inAccessCode">Mandatory Session Access Code</label>
+          <input id="inAccessCode" class="input input-mono" type="password" required placeholder="Enter invigilator session code" autocomplete="off">
+        </div>
+
+        <div id="gwError" class="notice-red hidden"></div>
+
+        <button type="submit" id="btnStartExam" class="btn btn-primary" style="width:100%; padding:12px; font-size:14px;">
+          Verify Credentials &amp; Launch Fullscreen Exam
+        </button>
+      </form>
+
+      <div class="notice-amber" style="margin-top:16px; font-size:11.5px;">
+        <strong>Examination Integrity Notice:</strong> Switching tabs, minimizing, exiting fullscreen, or opening developer tools immediately locks your terminal and logs a timestamped violation. Only an invigilator can unlock your screen.
+      </div>
+    </div>
+  </div>
+
+  <footer style="text-align:center; font-size:12px; color:var(--muted);">
+    CHANAKYA UNIVERSITY &bull; Control Engineering Final Examination &bull; Designed by Prof. Shreehari H S
+  </footer>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     EXAM WORKBENCH (ACTIVE 120-MINUTE SESSION)
+     ════════════════════════════════════════════════════════════════════════ -->
+<div id="examWorkbench" class="hidden">
+  <header class="exam-header no-print">
+    <div class="exam-header-inner">
+      <div>
+        <div style="font-size:11px; font-weight:800; letter-spacing:0.15em; color:#93c5fd;">CHANAKYA UNIVERSITY &bull; CONTROL ENGINEERING EXAM</div>
+        <div style="font-size:12px; color:#e2e8f0; margin-top:2px;">
+          <strong id="hdrName">Candidate</strong> <span style="color:#94a3b8;">|</span>
+          <span id="hdrRoll" class="mono" style="color:#93c5fd; font-weight:700;">ROLL</span>
+          <span id="hdrModePill" class="mono" style="margin-left:8px; font-size:10.5px; padding:2px 7px; border-radius:99px; background:rgba(255,255,255,0.12);">Offline Ready</span>
+        </div>
+      </div>
+
+      <nav class="tab-bar">
+        <button id="tabBtn1" class="tab-btn active" onclick="switchExamTab(1)">PS 1: Time-Domain (10M)</button>
+        <button id="tabBtn2" class="tab-btn" onclick="switchExamTab(2)">PS 2: PID Flight (10M)</button>
+        <button id="tabBtn3" class="tab-btn" onclick="switchExamTab(3)">PS 3: Routh-Hurwitz (10M)</button>
+      </nav>
+
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="openFormulaModal()" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.28);">
+          Formula Sheet
+        </button>
+        <div id="timerPill" class="timer-pill" title="Time Remaining">
+          <span>⏱</span><span id="timerText">120:00</span>
+        </div>
+        <button class="btn btn-green btn-sm" onclick="openSubmitModal()">Final Submit</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         PROBLEM STATEMENT 1: TIME-DOMAIN SPECIFICATIONS (10 MARKS)
+         ════════════════════════════════════════════════════════════════════ -->
+    <section id="ps1Section">
+      <div class="card card-pad" style="margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <span class="badge badge-blue">PROBLEM STATEMENT 1 &bull; 10 MARKS</span>
+          <h2 style="margin:6px 0 2px; font-size:20px;">Time-Domain Specifications of 1st-Order &amp; 2nd-Order Systems</h2>
+          <p style="margin:0; font-size:12.5px; color:var(--muted);">
+            Bench 1A: Identify the quadcopter&rsquo;s 1st-order Brushless Motor/ESC transfer function from its unit-step oscilloscope trace (4M). Bench 1B: Design the 2nd-order Pitch Gimbal actuator and verify pole placement in the <em>s</em>-plane (6M).
+          </p>
+        </div>
+        <span id="ps1SeedTag" class="badge badge-navy mono">Unique Parameter Seed Active</span>
+      </div>
+
+      <!-- PART 1A: 1st-Order Oscilloscope Identification -->
+      <div class="card card-pad" style="margin-bottom:16px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+          <div>
+            <strong style="font-size:15px;">Part 1A: 1st-Order Motor/ESC Unit-Step Identification (4 Marks)</strong>
+            <div style="font-size:12px; color:var(--muted);">Drag the vertical measurement cursor across the oscilloscope trace below to identify <span class="mono">G(s) = K / (&tau;s + 1)</span>.</div>
+          </div>
+          <div class="mono" style="background:var(--blue-bg); border:1px solid #bfdbfe; padding:6px 12px; border-radius:8px; font-size:12.5px; font-weight:700; color:var(--navy);">
+            Cursor: t = <span id="scope1T" style="color:var(--blue);">0.00 s</span> &nbsp;|&nbsp;
+            y(t) = <span id="scope1Y" style="color:var(--blue);">0.000</span>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <div class="col-7">
+            <div class="canvas-box" style="height:290px;">
+              <canvas id="canvasPS1A"></canvas>
+            </div>
+            <div style="margin-top:8px; display:flex; align-items:center; gap:10px;">
+              <span class="label-sm" style="margin:0; white-space:nowrap;">Fine Cursor (t):</span>
+              <input id="slScope1T" type="range" min="0" max="8" step="0.01" value="0.00" oninput="onScope1Slider(this.value)">
+            </div>
+          </div>
+          <div class="col-5" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="notice-blue" style="font-size:12px;">
+              <strong>Measurement Guide:</strong> A unit step <span class="mono">u(t) = 1</span> is applied at <span class="mono">t = 0 s</span>. Use the cursor to read the steady-state value <span class="mono">K = y(&infin;)</span> directly from <span class="mono">y(t)</span>, then compute <strong>63.2% of K</strong> (<span class="mono">0.632 &times; K</span>) and locate the corresponding time <span class="mono">&tau;</span> on the trace.
+            </div>
+            <div class="q-stack">
+              <div class="q-item">
+                <label class="q-label" for="p1_kdc">1. Determine the DC Gain K of the 1st-order system.<span class="q-marks">[1 Mark]</span></label>
+                <input id="p1_kdc" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+              </div>
+              <div class="q-item">
+                <label class="q-label" for="p1_tau">2. Determine the Time Constant &tau; (in seconds).<span class="q-marks">[1 Mark]</span></label>
+                <input id="p1_tau" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+              </div>
+              <div class="q-item">
+                <label class="q-label" for="p1_tr">3. Determine the 10%&ndash;90% Rise Time T<sub>r</sub> (in seconds).<span class="q-marks">[1 Mark]</span></label>
+                <input id="p1_tr" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+              </div>
+              <div class="q-item">
+                <label class="q-label" for="p1_ts1">4. Determine the 2% Settling Time T<sub>s</sub> (in seconds).<span class="q-marks">[1 Mark]</span></label>
+                <input id="p1_ts1" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 1B: 2nd-Order Pitch Gimbal Design + s-Plane -->
+      <div class="card card-pad">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+          <div>
+            <strong style="font-size:15px;">Part 1B: 2nd-Order Pitch Gimbal Design &amp; Live <em>s</em>-Plane Pole Map (6 Marks)</strong>
+            <div style="font-size:12px; color:var(--muted);">Calculate the required parameters for <span class="mono">G(s) = &omega;<sub>n</sub><sup>2</sup> / (s<sup>2</sup> + 2&zeta;&omega;<sub>n</sub>s + &omega;<sub>n</sub><sup>2</sup>)</span>, then tune and lock your gimbal design.</div>
+          </div>
+          <div id="p1bSpecBadge" class="badge badge-amber mono" style="font-size:12px; padding:6px 12px;">
+            Target: %Mp &le; --% &nbsp;&amp;&nbsp; Ts (2%) &le; -- s
+          </div>
+        </div>
+
+        <!-- Analytical Entries (Bold, Stacked One Below the Other) -->
+        <div class="q-stack" style="margin-bottom:18px; max-width:680px;">
+          <div class="q-item">
+            <label class="q-label" for="p1_zeta">1. Calculate the required Damping Ratio &zeta; to meet the maximum overshoot specification.<span class="q-marks">[1.5 Marks]</span></label>
+            <input id="p1_zeta" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+          </div>
+          <div class="q-item">
+            <label class="q-label" for="p1_wn">2. Calculate the required Undamped Natural Frequency &omega;<sub>n</sub> (in rad/s) to meet the 2% settling time specification.<span class="q-marks">[1.5 Marks]</span></label>
+            <input id="p1_wn" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+          </div>
+          <div class="q-item">
+            <label class="q-label" for="p1_wd">3. Calculate the Damped Natural Frequency &omega;<sub>d</sub> (in rad/s).<span class="q-marks">[1 Mark]</span></label>
+            <input id="p1_wd" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+          </div>
+          <div class="q-item">
+            <label class="q-label" for="p1_tp">4. Calculate the Peak Time T<sub>p</sub> (in seconds).<span class="q-marks">[1 Mark]</span></label>
+            <input id="p1_tp" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+          </div>
+        </div>
+
+        <!-- Live Synchronized Step Response + s-Plane -->
+        <div class="grid-12">
+          <div class="col-4" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px; background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px;">
+            <div>
+              <div style="font-size:12px; font-weight:800; color:var(--navy); margin-bottom:10px;">5. INTERACTIVE GIMBAL SYNTHESIS [1 Mark]</div>
+              <div style="margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                  <strong>Damping Ratio (&zeta;)</strong>
+                  <span id="valSim1Zeta" class="mono" style="color:var(--blue); font-weight:800;">0.000</span>
+                </div>
+                <input id="slSim1Zeta" type="range" min="0" max="1.20" step="0.005" value="0" oninput="updatePS1BSim()">
+              </div>
+              <div style="margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                  <strong>Natural Freq (&omega;<sub>n</sub>, rad/s)</strong>
+                  <span id="valSim1Wn" class="mono" style="color:var(--blue); font-weight:800;">0.00</span>
+                </div>
+                <input id="slSim1Wn" type="range" min="0" max="8.00" step="0.05" value="0" oninput="updatePS1BSim()">
+              </div>
+              <div class="eq-box" style="font-size:11.5px; line-height:1.6;">
+                Measured %Mp: <span id="live1bMp">--</span><br>
+                Measured Ts (2%): <span id="live1bTs">--</span><br>
+                Poles: <span id="live1bPoles">0.00 &plusmn; j0.00</span>
+              </div>
+            </div>
+            <div>
+              <button class="btn btn-blue" style="width:100%;" onclick="lockPS1BDesign()">Lock Gimbal Design for Grading</button>
+              <div id="p1bLockStatus" class="mono" style="font-size:11px; color:var(--muted); text-align:center; margin-top:6px;">Design not locked yet</div>
+            </div>
+          </div>
+
+          <div class="col-4">
+            <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px;">LIVE UNIT-STEP RESPONSE (WITH SPEC CORRIDOR)</div>
+            <div class="canvas-box" style="height:260px;"><canvas id="canvasPS1BStep"></canvas></div>
+          </div>
+
+          <div class="col-4">
+            <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px;">LIVE s-PLANE POLE MAP (VALID REGION SHADED)</div>
+            <div class="canvas-box" style="height:260px;"><canvas id="canvasPS1BSPlane"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         PROBLEM STATEMENT 2: PID CONTROLLER UNDER PAYLOAD DROP (10 MARKS)
+         ════════════════════════════════════════════════════════════════════ -->
+    <section id="ps2Section" class="hidden">
+      <div class="card card-pad" style="margin-bottom:14px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+          <div>
+            <span class="badge badge-blue">PROBLEM STATEMENT 2 &bull; 10 MARKS</span>
+            <h2 style="margin:6px 0 2px; font-size:20px;">PID Altitude Controller Design Under Mid-Flight Payload Drop</h2>
+          </div>
+          <div id="ps2TrialPill" class="badge badge-green mono" style="font-size:12px; padding:6px 12px;">
+            Launched Trials: 0 &nbsp;|&nbsp; Trial Penalty: 0.00 M
+          </div>
+        </div>
+
+        <!-- Explicit Trial Penalty Disclosure (Mandatory Requirement) -->
+        <div class="notice-amber" style="margin-bottom:12px;">
+          <strong>Important Trial &amp; Penalty Rule (Read Before Launching):</strong> Unlimited flight trials are permitted and your <strong>best completed autonomous flight</strong> is automatically recorded.
+          <strong>Trials 1, 2, and 3 carry ZERO (0.00) penalty.</strong> Starting from <strong>Trial 4 onward</strong>, every additional flight launch deducts <strong>&minus;0.25 marks</strong> from the flight score (<strong>maximum penalty capped at &minus;5.00 marks</strong>). Compute your analytical gains first before launching!
+        </div>
+
+        <!-- Unique Assigned Quadcopter Parameters + Part 2A Analytical Entries -->
+        <div class="grid-12">
+          <div class="col-5">
+            <div class="eq-box" id="ps2AssignedSpecs" style="font-size:12.5px; line-height:1.75;">
+              Loading unique aircraft mass specifications...
+            </div>
+          </div>
+          <div class="col-7">
+            <div style="font-size:13.5px; font-weight:800; color:var(--navy); margin-bottom:10px;">Part 2A: Pre-Flight Analytical Calculation (3 Marks &mdash; Full-Payload Mass m<sub>full</sub>)</div>
+            <div class="q-stack">
+              <div class="q-item">
+                <label class="q-label" for="p2_w0">1. Calculate the initial full-payload hover weight W<sub>0</sub> (in Newtons).<span class="q-marks">[1 Mark]</span></label>
+                <input id="p2_w0" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+              </div>
+              <div class="q-item">
+                <label class="q-label" for="p2_kp">2. Calculate the proportional gain K<sub>p</sub> (in N/m) for the assigned natural frequency &omega;<sub>n</sub>.<span class="q-marks">[1 Mark]</span></label>
+                <input id="p2_kp" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+              </div>
+              <div class="q-item">
+                <label class="q-label" for="p2_kd">3. Calculate the critically damped derivative gain K<sub>d</sub> (in N&middot;s/m) for &zeta; = 1.0.<span class="q-marks">[1 Mark]</span></label>
+                <input id="p2_kd" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 2B: Single-Screen PID Flight Simulator -->
+      <div class="grid-12">
+        <!-- Left Controls (4 Cols) -->
+        <div class="col-4 card card-pad" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:13px;">Part 2B: Autonomous PID Tuning (7M)</strong>
+              <button class="btn btn-outline btn-sm" onclick="zeroPS2Gains()">Reset 0.00</button>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted); margin-bottom:10px; line-height:1.45;">
+              <strong>Mission:</strong> <span class="mono">0m &rarr; 40m (6s) &rarr; 30m [DROP PAYLOAD + 8s] &rarr; 20m [GEAR + 6s] &rarr; 0m Soft Touchdown (&le;0.8 m/s)</span>.<br>
+              Feedforward is <strong>OFF</strong> and vertical wind gusts are <strong>ACTIVE</strong>.
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;">
+                  <strong>K_p <span style="font-weight:400; color:var(--muted);">(N/m)</span></strong>
+                  <input id="num2Kp" class="input input-mono" type="number" min="0" max="20" step="0.05" value="0.00" style="width:76px; padding:3px 6px; text-align:right;">
+                </div>
+                <input id="sl2Kp" type="range" min="0" max="20" step="0.05" value="0">
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;">
+                  <strong>K_i <span style="font-weight:400; color:var(--muted);">(N/(m&middot;s))</span></strong>
+                  <input id="num2Ki" class="input input-mono" type="number" min="0" max="8" step="0.05" value="0.00" style="width:76px; padding:3px 6px; text-align:right;">
+                </div>
+                <input id="sl2Ki" type="range" min="0" max="8" step="0.05" value="0">
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;">
+                  <strong>K_d <span style="font-weight:400; color:var(--muted);">(N&middot;s/m)</span></strong>
+                  <input id="num2Kd" class="input input-mono" type="number" min="0" max="20" step="0.05" value="0.00" style="width:76px; padding:3px 6px; text-align:right;">
+                </div>
+                <input id="sl2Kd" type="range" min="0" max="20" step="0.05" value="0">
+              </div>
+            </div>
+
+            <div class="field-grid-2" style="margin-top:10px; font-size:11px;">
+              <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:6px 8px;">
+                <span style="color:var(--muted);">Mass Now:</span> <strong id="hud2Mass" class="mono">-- kg</strong>
+              </div>
+              <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:6px 8px;">
+                <span style="color:var(--muted);">Thrust T:</span> <strong id="hud2Thrust" class="mono">0.0 N</strong>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:8px;">
+              <button id="btn2Launch" class="btn btn-primary" style="flex:1;" onclick="togglePS2Flight()">Launch Trial</button>
+              <button class="btn btn-outline" onclick="resetPS2Flight()">Reset</button>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; font-size:11.5px;">
+              <span style="color:var(--muted); font-weight:700;">Sim Speed:</span>
+              <div style="display:flex; gap:4px;">
+                <button id="spd2_1" class="btn btn-primary btn-sm" onclick="setPS2Speed(1)">1x</button>
+                <button id="spd2_2" class="btn btn-outline btn-sm" onclick="setPS2Speed(2)">2x</button>
+                <button id="spd2_4" class="btn btn-outline btn-sm" onclick="setPS2Speed(4)">4x</button>
+              </div>
+            </div>
+            <div id="ps2FlightStatusBox" class="notice-blue" style="font-size:11.5px; padding:8px 10px;">
+              No completed flight recorded yet. Tune Kp, Ki, Kd and click Launch Trial.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Arena + Graph (8 Cols) -->
+        <div class="col-8" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="canvas-box" style="height:310px;">
+            <canvas id="canvasPS2Arena"></canvas>
+            <div id="ps2StageBar" style="position:absolute; top:8px; left:52px; display:flex; gap:5px; flex-wrap:wrap; pointer-events:none;"></div>
+            <div style="position:absolute; top:8px; right:8px; background:rgba(255,255,255,0.94); border:1px solid var(--border); border-radius:8px; padding:6px 9px; font-size:10.5px; pointer-events:none; min-width:136px;" class="mono">
+              <div>ALT: <strong id="hud2Alt">0.00 m</strong></div>
+              <div>VEL: <strong id="hud2Vel">0.00 m/s</strong></div>
+              <div>SET: <strong id="hud2Set" style="color:var(--blue);">40.0 m</strong></div>
+              <div>HOLD: <strong id="hud2Hold" style="color:var(--green);">0.0 / 6.0 s</strong></div>
+              <div>PAYL: <strong id="hud2Payload" style="color:var(--amber);">ATTACHED</strong></div>
+              <div>GEAR: <strong id="hud2Gear">UP</strong></div>
+            </div>
+          </div>
+          <div class="canvas-box" style="height:175px;">
+            <canvas id="canvasPS2Graph"></canvas>
+            <div style="position:absolute; top:5px; right:10px; background:rgba(255,255,255,0.9); border:1px solid var(--border); border-radius:6px; padding:2px 8px; font-size:10px; font-weight:700; display:flex; gap:10px; pointer-events:none;">
+              <span style="color:#1d4ed8;">— Alt (m)</span>
+              <span style="color:#b91c1c;">-- Set (m)</span>
+              <span style="color:#0f2942;">— Thrust (N)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         PROBLEM STATEMENT 3: ROUTH-HURWITZ STABILITY ANALYSIS (10 MARKS)
+         ════════════════════════════════════════════════════════════════════ -->
+    <section id="ps3Section" class="hidden">
+      <div class="card card-pad" style="margin-bottom:16px;">
+        <span class="badge badge-blue">PROBLEM STATEMENT 3 &bull; 10 MARKS</span>
+        <h2 style="margin:6px 0 2px; font-size:20px;">Closed-Loop Stability Analysis via Routh-Hurwitz Criterion</h2>
+        <p style="margin:0; font-size:12.5px; color:var(--muted);">
+          Part 3A: Determine the stability boundary and verify sustained oscillation frequency on the live 3rd-order stability oscilloscope (4.5M). Part 3B: Complete the 4th-order Routh array containing a <strong>Null Row (Row of Zeros)</strong> using the Auxiliary Equation (5.5M).
+        </p>
+      </div>
+
+      <!-- PART 3A: 3rd-Order Stability Envelope + Oscilloscope -->
+      <div class="card card-pad" style="margin-bottom:16px;">
+        <div style="border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+          <strong style="font-size:15px;">Part 3A: 3rd-Order Gain Margin &amp; Live Marginal Stability Scope (4.5 Marks)</strong>
+          <div id="ps3aEqBox" class="eq-box" style="margin-top:8px;">Loading characteristic equation...</div>
+        </div>
+
+        <div class="grid-12">
+          <div class="col-5 q-stack">
+            <div class="q-item">
+              <label class="q-label" for="p3_kcrit">1. Determine the Critical Gain K<sub>crit</sub> for marginal stability.<span class="q-marks">[1.5 Marks]</span></label>
+              <input id="p3_kcrit" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+            </div>
+            <div class="q-item">
+              <label class="q-label" for="p3_wosc">2. Calculate the Sustained Oscillation Frequency &omega;<sub>osc</sub> (in rad/s) at K = K<sub>crit</sub>.<span class="q-marks">[1 Mark]</span></label>
+              <input id="p3_wosc" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+            </div>
+            <div class="q-item">
+              <label class="q-label" id="lblRhp3" for="p3_rhp3">3. Determine the number of Right-Half-Plane (RHP) poles at the unstable test gain.<span class="q-marks">[1 Mark]</span></label>
+              <select id="p3_rhp3" class="select input-mono" onchange="syncExamInputs()">
+                <option value="">-- Select RHP pole count --</option>
+                <option value="0">0 RHP Poles</option>
+                <option value="1">1 RHP Pole</option>
+                <option value="2">2 RHP Poles</option>
+                <option value="3">3 RHP Poles</option>
+              </select>
+            </div>
+            <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px;">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;">
+                <strong>4. Live Loop Gain K Verification [1 Mark]</strong>
+                <span id="valSim3K" class="mono" style="color:var(--blue); font-weight:800;">0.0</span>
+              </div>
+              <input id="slSim3K" type="range" min="0" max="150" step="0.5" value="0" oninput="updatePS3AScope()">
+              <div style="font-size:11.5px; color:var(--muted); margin:6px 0 8px;">
+                Tune <strong>K</strong> until the step response exhibits pure sustained sinusoidal oscillations (neither decaying nor diverging), then capture.
+              </div>
+              <button class="btn btn-blue btn-sm" style="width:100%;" onclick="lockPS3AScope()">Capture Marginal Stability Gain K</button>
+              <div id="p3aLockStatus" class="mono" style="font-size:11px; color:var(--muted); text-align:center; margin-top:5px;">Not captured yet</div>
+            </div>
+          </div>
+
+          <div class="col-7">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:11.5px;">
+              <strong style="color:var(--muted);">LIVE 3RD-ORDER CLOSED-LOOP STEP RESPONSE OSCILLOSCOPE</strong>
+              <span id="ps3aScopeRegime" class="mono" style="font-weight:700; color:var(--blue);">K = 0.0 — Adjust K to test stability</span>
+            </div>
+            <div class="canvas-box" style="height:340px;">
+              <canvas id="canvasPS3AScope"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 3B: 4th-Order Routh Table with Null Row -->
+      <div class="card card-pad">
+        <div style="border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+          <strong style="font-size:15px;">Part 3B: 4th-Order Routh Array &mdash; Null Row (Row of Zeros) &amp; Auxiliary Equation (5.5 Marks)</strong>
+          <div id="ps3bEqBox" class="eq-box" style="margin-top:8px;">Loading 4th-order characteristic equation...</div>
+        </div>
+
+        <div class="grid-12">
+          <div class="col-7">
+            <div class="q-label" style="margin-bottom:8px;">1. Complete the Routh Array entries below (use the derivative of the Auxiliary Equation to replace any Null Row).<span class="q-marks">[2.5 Marks &mdash; 0.5M each]</span></div>
+            <table class="routh-table">
+              <thead>
+                <tr><th>Row</th><th>Col 1</th><th>Col 2</th><th>Col 3</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="routh-row-lbl">s<sup>4</sup></td>
+                  <td id="rt_s4_0">1</td>
+                  <td id="rt_s4_1">--</td>
+                  <td id="rt_s4_2">--</td>
+                </tr>
+                <tr>
+                  <td class="routh-row-lbl">s<sup>3</sup></td>
+                  <td id="rt_s3_0">--</td>
+                  <td id="rt_s3_1">--</td>
+                  <td>0</td>
+                </tr>
+                <tr>
+                  <td class="routh-row-lbl">s<sup>2</sup></td>
+                  <td><div class="routh-cell-wrap"><span class="routh-cell-tag">b<sub>1</sub>:</span><input id="p3_b1" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()"></div></td>
+                  <td><div class="routh-cell-wrap"><span class="routh-cell-tag">b<sub>2</sub>:</span><input id="p3_b2" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()"></div></td>
+                  <td>0</td>
+                </tr>
+                <tr>
+                  <td class="routh-row-lbl">s<sup>1</sup> (Raw)</td>
+                  <td><div class="routh-cell-wrap"><span class="routh-cell-tag">c<sub>1</sub>:</span><input id="p3_c1raw" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()"></div></td>
+                  <td>0</td>
+                  <td>0</td>
+                </tr>
+                <tr style="background:#fffbeb;">
+                  <td class="routh-row-lbl">s<sup>1</sup> (dA/ds)</td>
+                  <td><div class="routh-cell-wrap"><span class="routh-cell-tag">c<sub>1</sub>':</span><input id="p3_c1aux" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()"></div></td>
+                  <td>0</td>
+                  <td>0</td>
+                </tr>
+                <tr>
+                  <td class="routh-row-lbl">s<sup>0</sup></td>
+                  <td><div class="routh-cell-wrap"><span class="routh-cell-tag">d<sub>1</sub>:</span><input id="p3_d1" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()"></div></td>
+                  <td>0</td>
+                  <td>0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="col-5 q-stack">
+            <div class="q-item">
+              <label class="q-label" for="p3_nullrow">2. Identify which row produces a Row of Zeros (Null Row).<span class="q-marks">[0.5 Marks]</span></label>
+              <select id="p3_nullrow" class="select input-mono" onchange="syncExamInputs()">
+                <option value="">-- Select Row --</option>
+                <option value="s3">s³ row</option>
+                <option value="s2">s² row</option>
+                <option value="s1">s¹ row</option>
+                <option value="none">No Null Row</option>
+              </select>
+            </div>
+            <div class="q-item">
+              <label class="q-label" for="p3_w0">3. Determine the Imaginary-Axis Root Frequency &omega;<sub>0</sub> (in rad/s) from the Auxiliary Equation A(s) = 0.<span class="q-marks">[1 Mark]</span></label>
+              <input id="p3_w0" class="input input-mono" type="number" step="any" placeholder="" oninput="syncExamInputs()">
+            </div>
+            <div class="q-item">
+              <label class="q-label">4. State the exact Pole Distribution across the s-Plane.<span class="q-marks">[1 Mark]</span></label>
+              <div class="field-grid-3">
+                <div>
+                  <span style="font-size:11.5px; font-weight:700; color:var(--muted);">LHP Poles</span>
+                  <input id="p3_lhp" class="input input-mono" type="number" min="0" max="4" placeholder="" oninput="syncExamInputs()">
+                </div>
+                <div>
+                  <span style="font-size:11.5px; font-weight:700; color:var(--muted);">j&omega;-Axis Poles</span>
+                  <input id="p3_jw" class="input input-mono" type="number" min="0" max="4" placeholder="" oninput="syncExamInputs()">
+                </div>
+                <div>
+                  <span style="font-size:11.5px; font-weight:700; color:var(--muted);">RHP Poles</span>
+                  <input id="p3_rhp4" class="input input-mono" type="number" min="0" max="4" placeholder="" oninput="syncExamInputs()">
+                </div>
+              </div>
+            </div>
+            <div class="q-item">
+              <label class="q-label" for="p3_verdict">5. Select the Overall Closed-Loop Stability Verdict.<span class="q-marks">[0.5 Marks]</span></label>
+              <select id="p3_verdict" class="select" onchange="syncExamInputs()">
+                <option value="">-- Select Stability Classification --</option>
+                <option value="STABLE">Asymptotically Stable</option>
+                <option value="MARGINAL">Marginally Stable (Sustained Oscillations)</option>
+                <option value="UNSTABLE">Unstable</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     MASKED SUBMISSION RECEIPT SCREEN (NO MARKS LEAKED TO CANDIDATE)
+     ════════════════════════════════════════════════════════════════════════ -->
+<section id="submittedView" class="hidden" style="max-width:760px; margin:48px auto; padding:0 18px;">
+  <div class="card card-pad" style="border-top:6px solid var(--green);">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:16px;">
+      <div>
+        <div style="font-size:11px; font-weight:800; letter-spacing:0.16em; color:var(--blue);">CHANAKYA UNIVERSITY &bull; CONTROL ENGINEERING</div>
+        <h2 style="margin:4px 0 0; font-size:22px; color:var(--green);">Submitted &mdash; Pending Faculty Review</h2>
+      </div>
+      <span class="badge badge-green mono" style="font-size:12px; padding:6px 12px;">EXAM LOCKED</span>
+    </div>
+
+    <p style="font-size:13.5px; color:var(--navy); line-height:1.6; margin:0 0 16px;">
+      Your 30-mark Control Engineering Final Examination responses and simulation telemetry have been cryptographically signed and locked. Official scores will be released by <strong>Prof. Shreehari H S</strong> after faculty evaluation.
+    </p>
+
+    <div class="field-grid-2" style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:14px; font-size:12.5px; margin-bottom:16px;">
+      <div><span style="color:var(--muted); display:block;">Candidate Name</span><strong id="rcptName">--</strong></div>
+      <div><span style="color:var(--muted); display:block;">University Roll Number</span><strong id="rcptRoll" class="mono" style="color:var(--blue);">--</strong></div>
+      <div><span style="color:var(--muted); display:block;">Submission Timestamp</span><strong id="rcptTime" class="mono">--</strong></div>
+      <div><span style="color:var(--muted); display:block;">Cloud Sync Status</span><strong id="rcptSync">--</strong></div>
+      <div style="grid-column:span 2;"><span style="color:var(--muted); display:block;">SHA-256 Integrity Receipt Hash</span><strong id="rcptSig" class="mono" style="font-size:11px; word-break:break-all;">--</strong></div>
+    </div>
+
+    <div class="no-print" style="display:flex; flex-wrap:wrap; gap:10px;">
+      <button class="btn btn-primary" onclick="downloadSignedSubmission()">Download Signed Submission (.cuexam)</button>
+      <button class="btn btn-outline" onclick="window.print()">Print / Save Masked Receipt (PDF)</button>
+    </div>
+    <p class="no-print" style="font-size:11.5px; color:var(--muted); margin-top:12px;">
+      Please keep your downloaded <span class="mono">.cuexam</span> file as your official backup submission until instructed by the invigilator to close this browser.
+    </p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     MODALS: READ-ONLY FORMULA SHEET, SUBMIT CONFIRMATION & HARD LOCKOUT
+     ════════════════════════════════════════════════════════════════════════ -->
+<div id="formulaModal" class="modal-backdrop hidden no-print">
+  <div class="modal-card" style="max-width:860px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px;">
+      <div>
+        <span class="badge badge-blue">READ-ONLY REFERENCE &bull; 100% OFFLINE</span>
+        <h3 style="margin:5px 0 0; font-size:20px;">Control Engineering Formula Sheet</h3>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="closeFormulaModal()">Close</button>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:14px;">
+
+      <!-- SECTION 1: FIRST-ORDER SYSTEM -->
+      <div class="formula-section">
+        <div class="formula-heading">1. First-Order Control System</div>
+        <div class="formula-row">
+          <span class="formula-desc">Transfer Function</span>
+          <span class="formula-math">
+            <math display="inline">
+              <mi>G</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo>
+              <mfrac><mi>K</mi><mrow><mi>&tau;</mi><mi>s</mi><mo>+</mo><mn>1</mn></mrow></mfrac>
+            </math>
+          </span>
+        </div>
+        <div class="formula-row">
+          <span class="formula-desc">Unit-Step Response</span>
+          <span class="formula-math">
+            <math display="inline">
+              <mi>y</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>K</mi><mo>(</mo><mn>1</mn><mo>&minus;</mo>
+              <msup><mi>e</mi><mrow><mo>&minus;</mo><mi>t</mi><mo>/</mo><mi>&tau;</mi></mrow></msup><mo>)</mo>
+              <mspace width="1.2em"/><mo>,</mo><mspace width="0.8em"/>
+              <mi>y</mi><mo>(</mo><mi>&tau;</mi><mo>)</mo><mo>=</mo><mn>0.632</mn><mi>K</mi>
+            </math>
+          </span>
+        </div>
+        <div class="formula-row">
+          <span class="formula-desc">Rise Time (10%&ndash;90%) &amp; 2% Settling Time</span>
+          <span class="formula-math">
+            <math display="inline">
+              <msub><mi>T</mi><mi>r</mi></msub><mo>=</mo><mi>&tau;</mi><mi>ln</mi><mo>(</mo><mn>9</mn><mo>)</mo><mo>&approx;</mo><mn>2.197</mn><mi>&tau;</mi>
+              <mspace width="1.6em"/><mo>|</mo><mspace width="1.6em"/>
+              <msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mn>4</mn><mi>&tau;</mi>
+            </math>
+          </span>
+        </div>
+      </div>
+
+      <!-- SECTION 2: SECOND-ORDER SYSTEM -->
+      <div class="formula-section">
+        <div class="formula-heading">2. Standard Second-Order Control System</div>
+        <div class="formula-row">
+          <span class="formula-desc">Transfer Function</span>
+          <span class="formula-math">
+            <math display="inline">
+              <mi>G</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo>
+              <mfrac>
+                <msubsup><mi>&omega;</mi><mi>n</mi><mn>2</mn></msubsup>
+                <mrow><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>&zeta;</mi><msub><mi>&omega;</mi><mi>n</mi></msub><mi>s</mi><mo>+</mo><msubsup><mi>&omega;</mi><mi>n</mi><mn>2</mn></msubsup></mrow>
+              </mfrac>
+            </math>
+          </span>
+        </div>
+        <div class="formula-row">
+          <span class="formula-desc">Percentage Overshoot (%M<sub>p</sub>)</span>
+          <span class="formula-math">
+            <math display="inline">
+              <mo>%</mo><msub><mi>M</mi><mi>p</mi></msub><mo>=</mo><mn>100</mn><mo>&middot;</mo>
+              <mi>exp</mi><mo>(</mo>
+                <mfrac><mrow><mo>&minus;</mo><mi>&zeta;</mi><mi>&pi;</mi></mrow><msqrt><mrow><mn>1</mn><mo>&minus;</mo><msup><mi>&zeta;</mi><mn>2</mn></msup></mrow></msqrt></mfrac>
+              <mo>)</mo>
+            </math>
+          </span>
+        </div>
+        <div class="formula-row">
+          <span class="formula-desc">Damping Ratio (&zeta;) from Decimal M<sub>p</sub></span>
+          <span class="formula-math">
+            <math display="inline">
+              <mi>&zeta;</mi><mo>=</mo>
+              <mfrac>
+                <mrow><mo>&minus;</mo><mi>ln</mi><mo>(</mo><msub><mi>M</mi><mi>p</mi></msub><mo>)</mo></mrow>
+                <msqrt><mrow><msup><mi>&pi;</mi><mn>2</mn></msup><mo>+</mo><msup><mi>ln</mi><mn>2</mn></msup><mo>(</mo><msub><mi>M</mi><mi>p</mi></msub><mo>)</mo></mrow></msqrt>
+              </mfrac>
+            </math>
+          </span>
+        </div>
+        <div class="formula-row">
+          <span class="formula-desc">2% Settling Time, Damped Freq &amp; Peak Time</span>
+          <span class="formula-math">
+            <math display="inline">
+              <msub><mi>T</mi><mi>s</mi></msub><mo>=</mo><mfrac><mn>4</mn><mrow><mi>&zeta;</mi><msub><mi>&omega;</mi><mi>n</mi></msub></mrow></mfrac>
+              <mspace width="1.2em"/><mo>|</mo><mspace width="1.2em"/>
+              <msub><mi>&omega;</mi><mi>d</mi></msub><mo>=</mo><msub><mi>&omega;</mi><mi>n</mi></msub><msqrt><mrow><mn>1</mn><mo>&minus;</mo><msup><mi>&zeta;</mi><mn>2</mn></msup></mrow></msqrt>
+              <mspace width="1.2em"/><mo>|</mo><mspace width="1.2em"/>
+              <msub><mi>T</mi><mi>p</mi></msub><mo>=</mo><mfrac><mi>&pi;</mi><msub><mi>&omega;</mi><mi>d</mi></msub></mfrac>
+            </math>
+          </span>
+        </div>
+        <div class="formula-row">
+          <span class="formula-desc">Closed-Loop s-Plane Poles</span>
+          <span class="formula-math">
+            <math display="inline">
+              <msub><mi>s</mi><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo><mo>&minus;</mo><mi>&zeta;</mi><msub><mi>&omega;</mi><mi>n</mi></msub><mo>&plusmn;</mo><mi>j</mi><msub><mi>&omega;</mi><mi>d</mi></msub>
+            </math>
+          </span>
+        </div>
+      </div>
+
+      <!-- SECTION 3: VERTICAL PID DRONE ALTITUDE LOOP -->
+      <div class="formula-section">
+        <div class="formula-heading">3. Vertical PID Drone Altitude Control (g = 9.81 m/s<sup>2</sup>)</div>
+        <div class="formula-row">
+          <span class="formula-desc">Hover Weight &amp; Proportional Gain</span>
+          <span class="formula-math">
+            <math display="inline">
+              <msub><mi>W</mi><mn>0</mn></msub><mo>=</mo><mi>m</mi><mi>g</mi>
+              <mspace width="1.8em"/><mo>|</mo><mspace width="1.8em"/>
+              <msub><mi>K</mi><mi>p</mi></msub><mo>=</mo><mi>m</mi><msubsup><mi>&omega;</mi><mi>n</mi><mn>2</mn></msubsup>
+            </math>
+          </span>
+        </div>
+        <div class="formula-row">
+          <span class="formula-desc">Derivative Gain (Critical Damping at &zeta; = 1)</span>
+          <span class="formula-math">
+            <math display="inline">
+              <msub><mi>K</mi><mi>d</mi></msub><mo>=</mo><mn>2</mn><mi>&zeta;</mi><msqrt><mrow><mi>m</mi><msub><mi>K</mi><mi>p</mi></msub></mrow></msqrt>
+              <mspace width="1.4em"/><mo>|</mo><mspace width="1.4em"/>
+              <msub><mi>K</mi><mi>i</mi></msub><mo>&lt;</mo><mfrac><mrow><msub><mi>K</mi><mi>p</mi></msub><msub><mi>K</mi><mi>d</mi></msub></mrow><mi>m</mi></mfrac>
+            </math>
+          </span>
+        </div>
+      </div>
+
+      <!-- SECTION 4: ROUTH-HURWITZ CRITERION -->
+      <div class="formula-section">
+        <div class="formula-heading">4. Routh-Hurwitz Stability Criterion &amp; Null-Row Rule</div>
+        <div class="formula-row">
+          <span class="formula-desc">3rd-Order Stability Boundary</span>
+          <span class="formula-math">
+            <math display="inline">
+              <msup><mi>s</mi><mn>3</mn></msup><mo>+</mo><msub><mi>a</mi><mn>2</mn></msub><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><msub><mi>a</mi><mn>1</mn></msub><mi>s</mi><mo>+</mo><mi>K</mi><mo>=</mo><mn>0</mn>
+              <mspace width="0.9em"/><mo>&rArr;</mo><mspace width="0.9em"/>
+              <mn>0</mn><mo>&lt;</mo><mi>K</mi><mo>&lt;</mo><msub><mi>a</mi><mn>2</mn></msub><msub><mi>a</mi><mn>1</mn></msub>
+              <mspace width="0.8em"/><mo>,</mo><mspace width="0.8em"/>
+              <msub><mi>&omega;</mi><mtext>osc</mtext></msub><mo>=</mo><msqrt><msub><mi>a</mi><mn>1</mn></msub></msqrt>
+            </math>
+          </span>
+        </div>
+        <div class="formula-row">
+          <span class="formula-desc">4th-Order Row s<sup>2</sup> Coefficients</span>
+          <span class="formula-math">
+            <math display="inline">
+              <msub><mi>b</mi><mn>1</mn></msub><mo>=</mo>
+              <mfrac><mrow><msub><mi>c</mi><mn>3</mn></msub><msub><mi>c</mi><mn>2</mn></msub><mo>&minus;</mo><msub><mi>c</mi><mn>1</mn></msub></mrow><msub><mi>c</mi><mn>3</mn></msub></mfrac>
+              <mspace width="1.6em"/><mo>,</mo><mspace width="1.6em"/>
+              <msub><mi>b</mi><mn>2</mn></msub><mo>=</mo><msub><mi>c</mi><mn>0</mn></msub>
+            </math>
+          </span>
+        </div>
+        <div style="font-size:12.5px; color:var(--navy); line-height:1.55; padding:4px 8px;">
+          <strong>Null Row (Row of Zeros) Rule:</strong> Form the <strong>Auxiliary Equation</strong>
+          <span class="formula-math" style="font-size:15px;">
+            <math display="inline"><mi>A</mi><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><msub><mi>b</mi><mn>1</mn></msub><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></math>
+          </span>
+          from the row immediately above the zero row, and replace the zero row with the coefficients of
+          <span class="formula-math" style="font-size:15px;">
+            <math display="inline"><mfrac><mrow><mi>d</mi><mi>A</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow><mrow><mi>d</mi><mi>s</mi></mrow></mfrac></math>
+          </span>.
+          Roots of <span class="mono">A(s) = 0</span> lie symmetrically in the <em>s</em>-plane (e.g., <span class="mono">&plusmn;j&omega;<sub>0</sub></span> on the imaginary axis).
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="submitModal" class="modal-backdrop hidden no-print">
+  <div class="modal-card" style="max-width:480px;">
+    <h3 style="margin:0 0 8px; font-size:18px;">Confirm Final Exam Submission</h3>
+    <p style="font-size:13px; color:var(--muted); line-height:1.55; margin:0 0 14px;">
+      Once submitted, your answers and simulation telemetry will be permanently locked and cryptographically signed. You cannot re-enter the exam after submission.
+    </p>
+    <div id="submitChecklist" class="notice-blue" style="font-size:12px; margin-bottom:16px;"></div>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeSubmitModal()">Return to Exam</button>
+      <button class="btn btn-green" onclick="finalizeExamSubmission(false)">Confirm &amp; Lock Submission</button>
+    </div>
+  </div>
+</div>
+
+<!-- HARD INVIGILATOR SECURITY LOCKOUT OVERLAY -->
+<div id="lockoutOverlay" class="lockout-overlay hidden no-print">
+  <div class="lockout-card">
+    <div class="badge badge-red mono" style="margin-bottom:8px;">SECURITY VIOLATION DETECTED</div>
+    <h2 style="margin:0 0 8px; font-size:20px; color:var(--red);">Examination Terminal Locked</h2>
+    <p id="lockoutReasonText" style="font-size:13px; color:var(--navy); line-height:1.5; margin:0 0 12px;">
+      Focus loss or fullscreen exit was detected. This incident has been timestamped and permanently logged.
+    </p>
+    <div id="lockoutCountBadge" class="notice-red mono" style="font-size:12px; margin-bottom:14px; font-weight:700;">
+      Total Logged Violations: 1
+    </div>
+    <form onsubmit="handleInvigilatorUnlock(event)" style="display:flex; flex-direction:column; gap:10px;">
+      <div>
+        <label class="label-sm" for="invigPinInput">Invigilator Unlock Code (Raise Hand for Faculty)</label>
+        <input id="invigPinInput" class="input input-mono" type="password" autocomplete="off" placeholder="Invigilator PIN required" required>
+      </div>
+      <div id="invigPinErr" class="hidden" style="color:var(--red); font-size:12px; font-weight:700;">Invalid invigilator unlock code.</div>
+      <button type="submit" class="btn btn-red" style="width:100%;">Verify Invigilator &amp; Resume Fullscreen</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════════════
+// 1. CONSTANTS, OBFUSCATED ACCESS VERIFIERS & PURE-JS SHA-256 (ZERO CDN)
+// ════════════════════════════════════════════════════════════════════════════
+const EXAM_APP_ID = "chanakya-control-eng-pid";
+const SIGNING_SALT = "CU_CE_FINAL_2026_INTEGRITY_KEY_V1";
+const EXAM_DURATION_SEC = 120 * 60; // 120 minutes
+
+// Obfuscated verifiers (no plain-text session code or invigilator PIN in source)
+const _K_SESS = [373, 361, 384, 407, 325, 328, 351, 384];
+const _K_INVG = [438, 361, 399, 387, 325, 328, 351, 384];
+
+function verifyEncodedToken(inputStr, targetArr) {
+  const s = String(inputStr || "").trim().toUpperCase();
+  if (s.length !== targetArr.length) return false;
+  for (let i = 0; i < s.length; i++) {
+    if (s.charCodeAt(i) * 5 + 23 + i * 13 !== targetArr[i]) return false;
+  }
+  return true;
+}
+
+// Optional Offline SHA-256 Roster Hashes (generate via faculty_grader.html -> Roster & Offline Hash Tool)
+const OFFLINE_ROSTER_HASHES = [];
+
+const FIREBASE_CFG = {
+  apiKey: "AIzaSyCbOLXZVBdBi6ryO2Vrxz4lpmk2xmeIccI",
+  authDomain: "chanakya-pid-drone-lab.firebaseapp.com",
+  projectId: "chanakya-pid-drone-lab",
+  storageBucket: "chanakya-pid-drone-lab.firebasestorage.app",
+  messagingSenderId: "922734468357",
+  appId: "1:922734468357:web:255f27443350c258e42b6c"
+};
+
+function sha256Hex(ascii) {
+  function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+  const mathPow = Math.pow, maxWord = mathPow(2, 32);
+  let result = "";
+  const words = [], asciiBitLength = ascii.length * 8;
+  const hash = [], k = [];
+  let primeCounter = 0;
+  const isComposite = {};
+  for (let candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += "\x80";
+  while (ascii.length % 64 - 56) ascii += "\x00";
+  for (let i = 0; i < ascii.length; i++) {
+    const j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = (asciiBitLength / maxWord) | 0;
+  words[words.length] = asciiBitLength;
+  for (let j = 0; j < words.length;) {
+    const w = words.slice(j, j += 16);
+    const oldHash = hash.slice(0);
+    for (let i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const temp1 = hash[7]
+        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+        + ((e & hash[5]) ^ ((~e) & hash[6]))
+        + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+      const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash.unshift((temp1 + temp2) | 0);
+      hash[4] = (hash[4] + temp1) | 0;
+      hash.pop();
+    }
+    for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (let i = 0; i < 8; i++) {
+    for (let j = 3; j + 1; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? 0 : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+
+// ── ROLL-NUMBER DETERMINISTIC SEED ENGINE (ZERO ANSWER KEYS STORED) ────────
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashRollSeed(roll) {
+  const s = "CU_CE_2026_" + String(roll || "").trim().toUpperCase();
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+
+function generateProblemParams(roll) {
+  const rng = mulberry32(hashRollSeed(roll));
+  // PS1A (Physical Plant Parameters Only)
+  const K   = pick(rng, [1.2, 1.4, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.5]);
+  const tau = pick(rng, [0.60, 0.75, 0.80, 0.90, 1.00, 1.10, 1.20, 1.25, 1.40, 1.50, 1.60]);
+  // PS1B (Target Specs Only)
+  const Mp  = pick(rng, [6, 8, 10, 12, 15, 18, 20]);
+  const Ts  = pick(rng, [1.6, 1.8, 2.0, 2.2, 2.4, 2.5, 2.8, 3.0, 3.2]);
+  // PS2 (Assigned Drone Mass & Drop Parameters)
+  const mFull = +(1.30 + Math.floor(rng() * 19) * 0.05).toFixed(2);
+  const mPay  = +(0.25 + Math.floor(rng() * 7) * 0.05).toFixed(2);
+  const wnReq = pick(rng, [1.2, 1.3, 1.4, 1.5, 1.6]);
+  const tMax  = Math.round(2.15 * mFull * 9.81);
+  // PS3A (3rd-Order Plant Coefficients)
+  const a2 = pick(rng, [3, 4, 5, 6, 7, 8]);
+  const a1 = pick(rng, [4, 6, 8, 9, 10, 12, 15, 16]);
+  const dK = pick(rng, [6, 8, 10, 12, 15]);
+  const Ktest = a2 * a1 + dK;
+  // PS3B (4th-Order Plant Coefficients with Guaranteed s^1 Null Row)
+  const w0_4 = pick(rng, [2, 3, 4]);
+  const p    = pick(rng, [2, 3, 4, 5]);
+  const q    = pick(rng, [2, 3, 5, 6, 7]);
+  const w0sq = w0_4 * w0_4;
+
+  return {
+    ps1a: { K, tau },
+    ps1b: { Mp, Ts },
+    ps2:  { mFull, mPay, wnReq, tMax },
+    ps3a: { a2, a1, Ktest },
+    ps3b: { c3: p, c2: w0sq + q, c1: p * w0sq, c0: q * w0sq }
+  };
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 2. HYBRID OFFLINE / FIREBASE ENGINE (GRACEFUL ZERO-INTERNET FALLBACK)
+// ════════════════════════════════════════════════════════════════════════════
+let fbDb = null, fbFns = null, cloudOnline = false;
+
+async function initHybridFirebase() {
+  const dot = document.getElementById("gwConnDot");
+  const txt = document.getElementById("gwConnText");
+  if (!navigator.onLine) {
+    dot.style.background = "#b45309";
+    txt.textContent = "Air-Gapped Offline Mode (Zero Internet)";
+    return;
+  }
+  try {
+    const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4500));
+    const loader = Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+    ]);
+    const [appMod, authMod, fsMod] = await Promise.race([loader, timeout]);
+    const app = appMod.initializeApp(FIREBASE_CFG);
+    const auth = authMod.getAuth(app);
+    await authMod.signInAnonymously(auth);
+    fbDb = fsMod.getFirestore(app);
+    fbFns = fsMod;
+    cloudOnline = true;
+    dot.style.background = "#15803d";
+    txt.textContent = "Hybrid Cloud + Offline Backup Ready";
+  } catch (err) {
+    cloudOnline = false;
+    dot.style.background = "#b45309";
+    txt.textContent = "Offline Exam Mode Active (Local Signed Backup)";
+  }
+}
+
+async function verifyCandidateRoster(roll, email) {
+  // 1. Check live Firebase authorized_roster/{roll} if connected
+  if (cloudOnline && fbDb && fbFns) {
+    try {
+      const ref = fbFns.doc(fbDb, "artifacts", EXAM_APP_ID, "public", "data", "authorized_roster", roll);
+      const snap = await fbFns.getDoc(ref);
+      if (snap.exists()) {
+        const data = snap.data();
+        return String(data.email || "").trim().toLowerCase() === email;
+      }
+      // If document doesn't exist in live roster, fall through to offline hash check if populated
+      if (OFFLINE_ROSTER_HASHES.length === 0) return false;
+    } catch (e) {
+      // Permission or network fallback to offline hash list
+    }
+  }
+  // 2. Check embedded SHA-256 offline roster hashes
+  if (OFFLINE_ROSTER_HASHES.length > 0) {
+    const h = sha256Hex(roll + "|" + email);
+    return OFFLINE_ROSTER_HASHES.includes(h);
+  }
+  // 3. Offline fallback when offline hashes have not yet been pasted
+  return roll.length >= 4 && email.includes("@");
+}
+
+async function pushExamSnapshotToCloud() {
+  if (!cloudOnline || !fbDb || !fbFns || !examState) return false;
+  try {
+    const ref = fbFns.doc(fbDb, "artifacts", EXAM_APP_ID, "public", "data", "final_exam_submissions", examState.roll);
+    await fbFns.setDoc(ref, examState, { merge: true });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 3. EXAM SESSION STATE, TIMER, AUTO-SAVE & HARD INVIGILATOR LOCKOUT
+// ════════════════════════════════════════════════════════════════════════════
+let examParams = null;
+let examState = null;
+let examActive = false;
+let terminalLocked = false;
+let activeTab = 1;
+let timerInterval = null;
+let lastCloudPushAt = 0;
+let suppressLockoutUntil = 0;
+
+function lsKeyFor(roll) { return "cu_ce_final_exam_2026_" + roll; }
+
+function saveLocalState() {
+  if (!examState) return;
+  try {
+    localStorage.setItem(lsKeyFor(examState.roll), JSON.stringify(examState));
+  } catch (e) {}
+}
+
+async function handleExamStart(e) {
+  e.preventDefault();
+  const errEl = document.getElementById("gwError");
+  errEl.classList.add("hidden");
+
+  const roll  = document.getElementById("inRoll").value.trim().toUpperCase();
+  const email = document.getElementById("inEmail").value.trim().toLowerCase();
+  const name  = document.getElementById("inName").value.trim();
+  const code  = document.getElementById("inAccessCode").value.trim();
+
+  if (!verifyEncodedToken(code, _K_SESS)) {
+    errEl.textContent = "Invalid Session Access Code. Please enter the exact code announced by the invigilator.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  const btn = document.getElementById("btnStartExam");
+  btn.disabled = true;
+  btn.textContent = "Verifying Authorized Roster...";
+
+  const authorized = await verifyCandidateRoster(roll, email);
+  if (!authorized) {
+    btn.disabled = false;
+    btn.textContent = "Verify Credentials & Launch Fullscreen Exam";
+    errEl.textContent = `Access Denied: Roll Number ${roll} and Email ${email} do not match the official Control Engineering roster.`;
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  // Resume existing local session if lab PC restarted mid-exam
+  let saved = null;
+  try {
+    const raw = localStorage.getItem(lsKeyFor(roll));
+    if (raw) saved = JSON.parse(raw);
+  } catch (ex) {}
+
+  if (saved && saved.status === "SUBMITTED") {
+    examState = saved;
+    examParams = generateProblemParams(roll);
+    showSubmittedReceipt(false);
+    return;
+  }
+
+  examParams = generateProblemParams(roll);
+  examState = saved || {
+    roll, email, name,
+    startedAt: new Date().toISOString(),
+    submittedAt: null,
+    status: "IN_PROGRESS",
+    violations: [],
+    ps1: { kdc: "", tau: "", tr: "", ts1: "", zeta: "", wn: "", wd: "", tp: "", simLocked: false, simZeta: null, simWn: null },
+    ps2: { w0: "", kpCalc: "", kdCalc: "", launchedTrials: 0, bestFlight: null, flightHistory: [] },
+    ps3: { kcrit: "", wosc: "", rhp3: "", simLocked: false, simK: null, b1: "", b2: "", c1Raw: "", c1Aux: "", d1: "", nullRow: "", w0: "", lhp: "", jw: "", rhp4: "", verdict: "" },
+    signature: null
+  };
+  examState.name = name;
+  examState.email = email;
+  saveLocalState();
+
+  // Request Fullscreen cleanly
+  suppressLockoutUntil = Date.now() + 2500;
+  try {
+    if (document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch (fsErr) {}
+
+  document.getElementById("gatewayView").classList.add("hidden");
+  document.getElementById("examWorkbench").classList.remove("hidden");
+  document.getElementById("hdrName").textContent = name;
+  document.getElementById("hdrRoll").textContent = roll;
+  document.getElementById("hdrModePill").textContent = cloudOnline ? "Cloud + Offline Sync" : "Offline Signed Mode";
+
+  populateProblemDisplays();
+  restoreInputsFromState();
+  examActive = true;
+  pushExamSnapshotToCloud();
+  startCountdownTimer();
+  switchExamTab(1);
+}
+
+function startCountdownTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  const startMs = new Date(examState.startedAt).getTime();
+
+  function tick() {
+    if (!examActive) return;
+    const elapsedSec = Math.floor((Date.now() - startMs) / 1000);
+    const rem = Math.max(0, EXAM_DURATION_SEC - elapsedSec);
+    const m = Math.floor(rem / 60);
+    const s = rem % 60;
+    document.getElementById("timerText").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    const pill = document.getElementById("timerPill");
+    if (rem <= 600) pill.classList.add("warn");
+    else pill.classList.remove("warn");
+
+    saveLocalState();
+    if (rem <= 0) {
+      clearInterval(timerInterval);
+      finalizeExamSubmission(true);
+    }
+  }
+  tick();
+  timerInterval = setInterval(tick, 1000);
+}
+
+// ── HARD INVIGILATOR SECURITY LOCKOUT ──────────────────────────────────────
+function triggerSecurityLockout(type, detail) {
+  if (!examActive || terminalLocked || Date.now() < suppressLockoutUntil) return;
+  terminalLocked = true;
+
+  // Pause PS2 flight if running
+  if (ps2Running) { ps2Paused = true; document.getElementById("btn2Launch").textContent = "Resume Flight"; }
+
+  const v = { time: new Date().toISOString(), type, detail };
+  examState.violations.push(v);
+  examState.status = "LOCKED";
+  saveLocalState();
+  pushExamSnapshotToCloud();
+
+  document.getElementById("lockoutReasonText").textContent =
+    `Security trigger: ${detail}. This event (${new Date(v.time).toLocaleTimeString()}) has been permanently logged to the invigilator audit trail.`;
+  document.getElementById("lockoutCountBadge").textContent =
+    `Total Logged Violations: ${examState.violations.length}`;
+  document.getElementById("invigPinInput").value = "";
+  document.getElementById("invigPinErr").classList.add("hidden");
+  document.getElementById("lockoutOverlay").classList.remove("hidden");
+  setTimeout(() => document.getElementById("invigPinInput").focus(), 60);
+}
+
+async function handleInvigilatorUnlock(e) {
+  e.preventDefault();
+  const pin = document.getElementById("invigPinInput").value.trim();
+  if (!verifyEncodedToken(pin, _K_INVG)) {
+    document.getElementById("invigPinErr").classList.remove("hidden");
+    return;
+  }
+  suppressLockoutUntil = Date.now() + 2500;
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch (err) {}
+
+  terminalLocked = false;
+  examState.status = "IN_PROGRESS";
+  saveLocalState();
+  pushExamSnapshotToCloud();
+  document.getElementById("lockoutOverlay").classList.add("hidden");
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && examActive) triggerSecurityLockout("TAB_SWITCH", "Candidate switched browser tab or minimized window");
+});
+window.addEventListener("blur", () => {
+  if (examActive) triggerSecurityLockout("WINDOW_BLUR", "Candidate clicked outside the examination browser window");
+});
+document.addEventListener("fullscreenchange", () => {
+  if (examActive && !document.fullscreenElement) {
+    triggerSecurityLockout("FULLSCREEN_EXIT", "Candidate exited mandatory fullscreen examination mode");
+  }
+});
+document.addEventListener("contextmenu", e => { if (examActive) e.preventDefault(); });
+document.addEventListener("keydown", e => {
+  if (!examActive) return;
+  const k = e.key.toUpperCase();
+  if (e.key === "F12" || (e.ctrlKey && e.shiftKey && (k === "I" || k === "J" || k === "C")) || (e.ctrlKey && k === "U")) {
+    e.preventDefault();
+    triggerSecurityLockout("DEVTOOLS_ATTEMPT", `Blocked restricted shortcut (${e.key})`);
+  }
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+// 4. POPULATE SEEDED PARAMETERS & SYNC CANDIDATE INPUTS
+// ════════════════════════════════════════════════════════════════════════════
+function populateProblemDisplays() {
+  const p = examParams;
+  // PS1
+  document.getElementById("ps1SeedTag").textContent = `Seeded for ${examState.roll}`;
+  document.getElementById("p1bSpecBadge").textContent = `Target: %Mp ≤ ${p.ps1b.Mp}%  &  Ts (2%) ≤ ${p.ps1b.Ts.toFixed(1)} s`;
+
+  // PS2
+  document.getElementById("ps2AssignedSpecs").innerHTML =
+    `<strong>Assigned Quadcopter Specs (${examState.roll}):</strong><br>` +
+    `• Full-Payload Takeoff Mass (m_full) = <strong>${p.ps2.mFull.toFixed(2)} kg</strong><br>` +
+    `• Mid-Flight Drop Payload (m_pay) = <strong>${p.ps2.mPay.toFixed(2)} kg</strong> (released at 30 m)<br>` +
+    `• Post-Drop Empty Mass = <strong>${(p.ps2.mFull - p.ps2.mPay).toFixed(2)} kg</strong> &nbsp;|&nbsp; T_max = <strong>${p.ps2.tMax} N</strong><br>` +
+    `• Target Analytical Natural Frequency (&omega;_n) = <strong>${p.ps2.wnReq.toFixed(1)} rad/s</strong>`;
+  updatePS2TrialBadge();
+
+  // PS3A
+  document.getElementById("ps3aEqBox").innerHTML =
+    `Characteristic Equation: &nbsp; s<sup>3</sup> + ${p.ps3a.a2}s<sup>2</sup> + ${p.ps3a.a1}s + K = 0 &nbsp;&nbsp;|&nbsp;&nbsp; Unstable Test Gain: K<sub>test</sub> = ${p.ps3a.Ktest}`;
+  document.getElementById("lblRhp3").innerHTML = `3. Determine the number of Right-Half-Plane (RHP) poles when K = ${p.ps3a.Ktest}.<span class="q-marks">[1 Mark]</span>`;
+  const sl3 = document.getElementById("slSim3K");
+  const maxK = Math.ceil((p.ps3a.a2 * p.ps3a.a1) * 1.65);
+  sl3.max = maxK;
+  sl3.value = 0;
+
+  // PS3B
+  document.getElementById("ps3bEqBox").innerHTML =
+    `Characteristic Equation: &nbsp; s<sup>4</sup> + ${p.ps3b.c3}s<sup>3</sup> + ${p.ps3b.c2}s<sup>2</sup> + ${p.ps3b.c1}s + ${p.ps3b.c0} = 0`;
+  document.getElementById("rt_s4_0").textContent = "1";
+  document.getElementById("rt_s4_1").textContent = p.ps3b.c2;
+  document.getElementById("rt_s4_2").textContent = p.ps3b.c0;
+  document.getElementById("rt_s3_0").textContent = p.ps3b.c3;
+  document.getElementById("rt_s3_1").textContent = p.ps3b.c1;
+
+  resetPS2Flight();
+}
+
+function restoreInputsFromState() {
+  const s = examState;
+  const setV = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined && val !== null) el.value = val; };
+  setV("p1_kdc", s.ps1.kdc); setV("p1_tau", s.ps1.tau); setV("p1_tr", s.ps1.tr); setV("p1_ts1", s.ps1.ts1);
+  setV("p1_zeta", s.ps1.zeta); setV("p1_wn", s.ps1.wn); setV("p1_wd", s.ps1.wd); setV("p1_tp", s.ps1.tp);
+  if (s.ps1.simLocked) {
+    document.getElementById("slSim1Zeta").value = s.ps1.simZeta;
+    document.getElementById("slSim1Wn").value = s.ps1.simWn;
+    document.getElementById("p1bLockStatus").textContent = `✓ Locked: ζ = ${s.ps1.simZeta}, ω_n = ${s.ps1.simWn} rad/s`;
+    document.getElementById("p1bLockStatus").style.color = "var(--green)";
+  }
+
+  setV("p2_w0", s.ps2.w0); setV("p2_kp", s.ps2.kpCalc); setV("p2_kd", s.ps2.kdCalc);
+  updatePS2TrialBadge();
+  if (s.ps2.bestFlight) renderBestFlightSummary();
+
+  setV("p3_kcrit", s.ps3.kcrit); setV("p3_wosc", s.ps3.wosc); setV("p3_rhp3", s.ps3.rhp3);
+  if (s.ps3.simLocked) {
+    document.getElementById("slSim3K").value = s.ps3.simK;
+    document.getElementById("p3aLockStatus").textContent = `✓ Captured Marginal Gain: K = ${s.ps3.simK}`;
+    document.getElementById("p3aLockStatus").style.color = "var(--green)";
+  }
+  setV("p3_b1", s.ps3.b1); setV("p3_b2", s.ps3.b2); setV("p3_c1raw", s.ps3.c1Raw);
+  setV("p3_c1aux", s.ps3.c1Aux); setV("p3_d1", s.ps3.d1); setV("p3_nullrow", s.ps3.nullRow);
+  setV("p3_w0", s.ps3.w0); setV("p3_lhp", s.ps3.lhp); setV("p3_jw", s.ps3.jw);
+  setV("p3_rhp4", s.ps3.rhp4); setV("p3_verdict", s.ps3.verdict);
+}
+
+function syncExamInputs() {
+  if (!examState) return;
+  const g = id => document.getElementById(id).value;
+  examState.ps1.kdc = g("p1_kdc"); examState.ps1.tau = g("p1_tau"); examState.ps1.tr = g("p1_tr"); examState.ps1.ts1 = g("p1_ts1");
+  examState.ps1.zeta = g("p1_zeta"); examState.ps1.wn = g("p1_wn"); examState.ps1.wd = g("p1_wd"); examState.ps1.tp = g("p1_tp");
+
+  examState.ps2.w0 = g("p2_w0"); examState.ps2.kpCalc = g("p2_kp"); examState.ps2.kdCalc = g("p2_kd");
+
+  examState.ps3.kcrit = g("p3_kcrit"); examState.ps3.wosc = g("p3_wosc"); examState.ps3.rhp3 = g("p3_rhp3");
+  examState.ps3.b1 = g("p3_b1"); examState.ps3.b2 = g("p3_b2"); examState.ps3.c1Raw = g("p3_c1raw");
+  examState.ps3.c1Aux = g("p3_c1aux"); examState.ps3.d1 = g("p3_d1"); examState.ps3.nullRow = g("p3_nullrow");
+  examState.ps3.w0 = g("p3_w0"); examState.ps3.lhp = g("p3_lhp"); examState.ps3.jw = g("p3_jw");
+  examState.ps3.rhp4 = g("p3_rhp4"); examState.ps3.verdict = g("p3_verdict");
+
+  saveLocalState();
+  // Throttled background cloud checkpoint (max once every 25s)
+  if (Date.now() - lastCloudPushAt > 25000) {
+    lastCloudPushAt = Date.now();
+    pushExamSnapshotToCloud();
+  }
+}
+
+function switchExamTab(n) {
+  activeTab = n;
+  [1, 2, 3].forEach(i => {
+    document.getElementById("ps" + i + "Section").classList.toggle("hidden", i !== n);
+    document.getElementById("tabBtn" + i).classList.toggle("active", i === n);
+  });
+  if (n !== 2 && ps2Running) {
+    ps2Paused = true;
+    document.getElementById("btn2Launch").textContent = "Resume Flight";
+  }
+  setTimeout(() => {
+    if (n === 1) { drawPS1AScope(); updatePS1BSim(); }
+    if (n === 2) { resizeCanvas(cPS2Arena); resizeCanvas(cPS2Graph); drawPS2Arena(); drawPS2Graph(); }
+    if (n === 3) { updatePS3AScope(); }
+  }, 20);
+}
+
+function resizeCanvas(c) {
+  if (!c) return false;
+  const w = c.clientWidth, h = c.clientHeight;
+  if (w > 0 && h > 0 && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; return true; }
+  return w > 0 && h > 0;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 5. PS1: INTERACTIVE OSCILLOSCOPE (1A) & 2ND-ORDER + S-PLANE (1B)
+// ════════════════════════════════════════════════════════════════════════════
+let scope1CursorT = 0.0;
+let scope1Dragging = false;
+const cPS1A = document.getElementById("canvasPS1A");
+const cPS1BStep = document.getElementById("canvasPS1BStep");
+const cPS1BSPlane = document.getElementById("canvasPS1BSPlane");
+
+function onScope1Slider(v) {
+  scope1CursorT = parseFloat(v) || 0;
+  drawPS1AScope();
+}
+
+function setScope1FromClientX(clientX) {
+  const rect = cPS1A.getBoundingClientRect();
+  const padL = 44, padR = 18;
+  const frac = Math.max(0, Math.min(1, (clientX - rect.left - padL) / (rect.width - padL - padR)));
+  scope1CursorT = +(frac * 8.0).toFixed(2);
+  document.getElementById("slScope1T").value = scope1CursorT;
+  drawPS1AScope();
+}
+cPS1A.addEventListener("mousedown", e => { scope1Dragging = true; setScope1FromClientX(e.clientX); });
+window.addEventListener("mousemove", e => { if (scope1Dragging) setScope1FromClientX(e.clientX); });
+window.addEventListener("mouseup", () => { scope1Dragging = false; });
+cPS1A.addEventListener("touchstart", e => { if (e.touches[0]) setScope1FromClientX(e.touches[0].clientX); }, { passive: true });
+cPS1A.addEventListener("touchmove", e => { if (e.touches[0]) setScope1FromClientX(e.touches[0].clientX); }, { passive: true });
+
+function drawPS1AScope() {
+  if (!examParams || !resizeCanvas(cPS1A)) return;
+  const ctx = cPS1A.getContext("2d");
+  const W = cPS1A.width, H = cPS1A.height;
+  const pad = { l: 44, r: 18, t: 18, b: 30 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const K = examParams.ps1a.K, tau = examParams.ps1a.tau;
+  const tMax = 8.0, yMax = Math.ceil((K * 1.18) * 2) / 2;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.font = "10px monospace";
+  for (let i = 0; i <= 5; i++) {
+    const gy = pad.t + (i / 5) * ph;
+    ctx.strokeStyle = "#edf2f7"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+    ctx.fillStyle = "#52657a"; ctx.textAlign = "right";
+    ctx.fillText((yMax * (1 - i / 5)).toFixed(2), pad.l - 6, gy + 3);
+  }
+  for (let t = 0; t <= tMax; t += 1) {
+    const gx = pad.l + (t / tMax) * pw;
+    ctx.strokeStyle = "#edf2f7";
+    ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = "#52657a"; ctx.textAlign = "center";
+    ctx.fillText(t + "s", gx, pad.t + ph + 16);
+  }
+
+  // Axes
+  ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+  ctx.stroke();
+
+  // Steady-state asymptote dashed line
+  const yK = pad.t + (1 - K / yMax) * ph;
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(pad.l, yK); ctx.lineTo(pad.l + pw, yK); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 1st-Order Curve y(t) = K(1 - e^-t/tau)
+  ctx.beginPath(); ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2.6;
+  for (let px = 0; px <= pw; px += 2) {
+    const t = (px / pw) * tMax;
+    const y = K * (1 - Math.exp(-t / tau));
+    const cy = pad.t + (1 - y / yMax) * ph;
+    if (px === 0) ctx.moveTo(pad.l + px, cy); else ctx.lineTo(pad.l + px, cy);
+  }
+  ctx.stroke();
+
+  // Interactive Cursor Crosshair
+  const curY = K * (1 - Math.exp(-scope1CursorT / tau));
+  const cx = pad.l + (scope1CursorT / tMax) * pw;
+  const cy = pad.t + (1 - curY / yMax) * ph;
+
+  ctx.setLineDash([4, 3]); ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ph); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, cy); ctx.lineTo(pad.l + pw, cy); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "#b91c1c";
+  ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+
+  document.getElementById("scope1T").textContent = scope1CursorT.toFixed(2) + " s";
+  document.getElementById("scope1Y").textContent = curY.toFixed(3);
+}
+
+function updatePS1BSim() {
+  if (!examParams) return;
+  const z = parseFloat(document.getElementById("slSim1Zeta").value) || 0;
+  const wn = parseFloat(document.getElementById("slSim1Wn").value) || 0;
+  document.getElementById("valSim1Zeta").textContent = z.toFixed(3);
+  document.getElementById("valSim1Wn").textContent = wn.toFixed(2);
+
+  let mpTxt = "--", tsTxt = "--", polesTxt = "0.00 ± j0.00";
+  if (wn < 0.01) {
+    mpTxt = "0.0% (At Origin 0,0)";
+    tsTxt = "— (Tune ζ & ω_n)";
+    polesTxt = "0.00 ± j0.00";
+  } else if (z < 0.001) {
+    mpTxt = "100.0% (Undamped)";
+    tsTxt = "∞";
+    polesTxt = `0.00 ± j${wn.toFixed(2)}`;
+  } else if (z < 1) {
+    const mp = 100 * Math.exp(-z * Math.PI / Math.sqrt(1 - z * z));
+    mpTxt = mp.toFixed(2) + "%";
+    tsTxt = (4 / (z * wn)).toFixed(2) + " s";
+    const sig = -(z * wn), wd = wn * Math.sqrt(1 - z * z);
+    polesTxt = `${sig.toFixed(2)} ± j${wd.toFixed(2)}`;
+  } else {
+    mpTxt = "0.0% (Overdamped)";
+    tsTxt = (4 / (z * wn)).toFixed(2) + " s";
+    const r1 = -z * wn + wn * Math.sqrt(z * z - 1);
+    const r2 = -z * wn - wn * Math.sqrt(z * z - 1);
+    polesTxt = `${r1.toFixed(2)}, ${r2.toFixed(2)}`;
+  }
+  document.getElementById("live1bMp").textContent = mpTxt;
+  document.getElementById("live1bTs").textContent = tsTxt;
+  document.getElementById("live1bPoles").textContent = polesTxt;
+
+  drawPS1BStep(z, wn);
+  drawPS1BSPlane(z, wn);
+}
+
+function drawPS1BStep(z, wn) {
+  if (!resizeCanvas(cPS1BStep)) return;
+  const ctx = cPS1BStep.getContext("2d");
+  const W = cPS1BStep.width, H = cPS1BStep.height;
+  const pad = { l: 38, r: 12, t: 16, b: 26 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const tMax = 6.0, yMax = 1.65;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+
+  // Target spec corridor (shaded green ceiling for Mp and settling vertical line)
+  const mpLim = 1 + examParams.ps1b.Mp / 100;
+  const tsLim = examParams.ps1b.Ts;
+  const yCeil = pad.t + (1 - mpLim / yMax) * ph;
+  const xTs = pad.l + Math.min(1, tsLim / tMax) * pw;
+
+  ctx.fillStyle = "rgba(185, 28, 28, 0.08)";
+  ctx.fillRect(pad.l, pad.t, pw, yCeil - pad.t);
+  ctx.setLineDash([4, 3]); ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(pad.l, yCeil); ctx.lineTo(pad.l + pw, yCeil); ctx.stroke();
+
+  ctx.strokeStyle = "#15803d"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(xTs, pad.t); ctx.lineTo(xTs, pad.t + ph); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Grid & Axes
+  ctx.font = "9.5px monospace"; ctx.fillStyle = "#52657a";
+  [0, 0.5, 1.0, 1.5].forEach(yv => {
+    const gy = pad.t + (1 - yv / yMax) * ph;
+    ctx.strokeStyle = yv === 1.0 ? "#94a3b8" : "#f1f5f9";
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+    ctx.textAlign = "right"; ctx.fillText(yv.toFixed(1), pad.l - 5, gy + 3);
+  });
+  for (let t = 0; t <= tMax; t += 1) {
+    const gx = pad.l + (t / tMax) * pw;
+    ctx.textAlign = "center"; ctx.fillText(t + "s", gx, pad.t + ph + 15);
+  }
+
+  // Exact analytical 2nd-order step response
+  ctx.beginPath(); ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2.4;
+  for (let px = 0; px <= pw; px += 2) {
+    const t = (px / pw) * tMax;
+    let y = 0;
+    if (wn < 0.01) {
+      y = 0;
+    } else if (z < 0.001) {
+      y = 1 - Math.cos(wn * t);
+    } else if (z < 0.999) {
+      const sq = Math.sqrt(1 - z * z);
+      const wd = wn * sq;
+      const phi = Math.atan2(sq, z);
+      y = 1 - (Math.exp(-z * wn * t) / sq) * Math.sin(wd * t + phi);
+    } else if (Math.abs(z - 1) <= 0.001) {
+      y = 1 - Math.exp(-wn * t) * (1 + wn * t);
+    } else {
+      const sq = Math.sqrt(z * z - 1);
+      const s1 = wn * (z - sq), s2 = wn * (z + sq);
+      y = 1 - (s2 * Math.exp(-s1 * t) - s1 * Math.exp(-s2 * t)) / (s2 - s1);
+    }
+    const cy = pad.t + (1 - Math.min(yMax, Math.max(0, y)) / yMax) * ph;
+    if (px === 0) ctx.moveTo(pad.l + px, cy); else ctx.lineTo(pad.l + px, cy);
+  }
+  ctx.stroke();
+
+  // Origin (0, 0) reference marker
+  ctx.fillStyle = "#b91c1c";
+  ctx.beginPath(); ctx.arc(pad.l, pad.t + ph, 4.5, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = "#b91c1c"; ctx.textAlign = "left";
+  ctx.fillText(`Max Mp (${examParams.ps1b.Mp}%)`, pad.l + 4, yCeil - 3);
+  ctx.fillStyle = "#15803d"; ctx.fillText(`Ts≤${tsLim}s`, xTs + 3, pad.t + 12);
+}
+
+function drawPS1BSPlane(z, wn) {
+  if (!resizeCanvas(cPS1BSPlane)) return;
+  const ctx = cPS1BSPlane.getContext("2d");
+  const W = cPS1BSPlane.width, H = cPS1BSPlane.height;
+  const pad = 26;
+  const sigmaMin = -7, sigmaMax = 1.5, jMax = 7;
+
+  const toX = sig => pad + ((sig - sigmaMin) / (sigmaMax - sigmaMin)) * (W - 2 * pad);
+  const toY = jw  => H / 2 - (jw / jMax) * (H / 2 - pad);
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+
+  // Shaded Valid Region: left of sigma_req AND inside damping cone theta_req
+  const lnMp = Math.log(examParams.ps1b.Mp / 100);
+  const zReq = -lnMp / Math.sqrt(Math.PI * Math.PI + lnMp * lnMp);
+  const sigReq = -4 / examParams.ps1b.Ts;
+  const tanTheta = Math.sqrt(1 - zReq * zReq) / zReq;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(21, 128, 61, 0.12)";
+  ctx.beginPath();
+  ctx.moveTo(toX(sigReq), toY(Math.min(jMax, -sigReq * tanTheta)));
+  ctx.lineTo(toX(sigmaMin), toY(Math.min(jMax, -sigmaMin * tanTheta)));
+  ctx.lineTo(toX(sigmaMin), toY(-Math.min(jMax, -sigmaMin * tanTheta)));
+  ctx.lineTo(toX(sigReq), toY(-Math.min(jMax, -sigReq * tanTheta)));
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Axes
+  const x0 = toX(0), y0 = toY(0);
+  ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(pad, y0); ctx.lineTo(W - pad, y0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x0, pad); ctx.lineTo(x0, H - pad); ctx.stroke();
+  ctx.font = "9.5px monospace"; ctx.fillStyle = "#52657a";
+  ctx.fillText("Re(σ)", W - pad - 24, y0 - 5);
+  ctx.fillText("Im(jω)", x0 + 4, pad + 8);
+
+  // Current poles (X markers — starts at origin 0,0 when wn = 0)
+  const poles = [];
+  if (wn < 0.01) {
+    poles.push([0, 0]);
+  } else if (z < 1) {
+    const s = -z * wn, wd = wn * Math.sqrt(1 - z * z);
+    poles.push([s, wd], [s, -wd]);
+  } else {
+    const sq = Math.sqrt(z * z - 1);
+    poles.push([-z * wn + wn * sq, 0], [-z * wn - wn * sq, 0]);
+  }
+  ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2.4;
+  poles.forEach(([re, im]) => {
+    const px = Math.max(pad, Math.min(W - pad, toX(re)));
+    const py = Math.max(pad, Math.min(H - pad, toY(im)));
+    ctx.beginPath();
+    ctx.moveTo(px - 5, py - 5); ctx.lineTo(px + 5, py + 5);
+    ctx.moveTo(px + 5, py - 5); ctx.lineTo(px - 5, py + 5);
+    ctx.stroke();
+  });
+}
+
+function lockPS1BDesign() {
+  const z = +parseFloat(document.getElementById("slSim1Zeta").value).toFixed(3);
+  const wn = +parseFloat(document.getElementById("slSim1Wn").value).toFixed(2);
+  const st = document.getElementById("p1bLockStatus");
+  if (z <= 0 || wn <= 0) {
+    st.textContent = "Tune both ζ and ω_n above 0 before locking your design.";
+    st.style.color = "var(--red)";
+    return;
+  }
+  examState.ps1.simLocked = true;
+  examState.ps1.simZeta = z;
+  examState.ps1.simWn = wn;
+  saveLocalState();
+  pushExamSnapshotToCloud();
+  st.textContent = `✓ Locked for Grading: ζ = ${z}, ω_n = ${wn} rad/s`;
+  st.style.color = "var(--green)";
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 6. PS2: AUTONOMOUS PAYLOAD-DROP PID FLIGHT SIMULATOR
+// ════════════════════════════════════════════════════════════════════════════
+const PS2_STAGES = [
+  { setpoint: 40, hold: 6, label: "40m" },
+  { setpoint: 30, hold: 8, label: "30m Drop", dropPayload: true },
+  { setpoint: 20, hold: 6, label: "20m Gear", deployGear: true },
+  { setpoint: 0,  hold: 0, label: "0m Land", isLanding: true }
+];
+
+let ps2Kp = 0, ps2Ki = 0, ps2Kd = 0, ps2Speed = 1;
+let ps2Running = false, ps2Paused = false, ps2Ended = false, ps2Time = 0, ps2Rotor = 0;
+let ps2Wind = 0, ps2WindTimer = 0, ps2WindDur = 1.4, ps2NextWind = 2.0;
+let ps2Sim = null;
+let ps2GAlt = [], ps2GSet = [], ps2GThrust = [];
+const cPS2Arena = document.getElementById("canvasPS2Arena");
+const cPS2Graph = document.getElementById("canvasPS2Graph");
+
+function bindPS2GainControls() {
+  [["sl2Kp", "num2Kp", v => ps2Kp = v], ["sl2Ki", "num2Ki", v => ps2Ki = v], ["sl2Kd", "num2Kd", v => ps2Kd = v]].forEach(([sId, nId, set]) => {
+    const sl = document.getElementById(sId), num = document.getElementById(nId);
+    sl.addEventListener("input", () => { const v = Math.max(0, parseFloat(sl.value) || 0); set(v); num.value = v.toFixed(2); });
+    num.addEventListener("input", () => { const v = Math.max(0, Math.min(parseFloat(sl.max), parseFloat(num.value) || 0)); set(v); sl.value = v; });
+  });
+}
+
+function zeroPS2Gains() {
+  ps2Kp = 0; ps2Ki = 0; ps2Kd = 0;
+  ["sl2Kp", "sl2Ki", "sl2Kd"].forEach(id => document.getElementById(id).value = 0);
+  ["num2Kp", "num2Ki", "num2Kd"].forEach(id => document.getElementById(id).value = "0.00");
+}
+
+function setPS2Speed(s) {
+  ps2Speed = s;
+  [1, 2, 4].forEach(k => {
+    document.getElementById("spd2_" + k).className = k === s ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+  });
+}
+
+function updatePS2TrialBadge() {
+  if (!examState) return;
+  const n = examState.ps2.launchedTrials || 0;
+  const pen = Math.min(5.0, Math.max(0, n - 3) * 0.25);
+  const pill = document.getElementById("ps2TrialPill");
+  pill.textContent = `Launched Trials: ${n}  |  Trial Penalty: ${pen > 0 ? "-" + pen.toFixed(2) : "0.00"} M`;
+  pill.className = pen > 0 ? "badge badge-amber mono" : "badge badge-green mono";
+  pill.style.fontSize = "12px"; pill.style.padding = "6px 12px";
+}
+
+function resetPS2Flight() {
+  ps2Running = false; ps2Paused = false; ps2Ended = false; ps2Time = 0;
+  ps2Wind = 0; ps2WindTimer = 0; ps2NextWind = 2.0;
+  const m0 = examParams ? examParams.ps2.mFull : 1.5;
+  ps2Sim = {
+    alt: 0, vel: 0, integral: 0, mass: m0, stageIdx: 0,
+    stageStartAlt: 0, stageStartTime: 0, holdTimer: 0, inBand: false,
+    payloadDropped: false, dropY: 30, dropVel: 0, gearOut: false,
+    maxOvershoot: 0, stageSettleTimes: [], sseSamples: [], payloadDropMaxDev: 0, touchdownVel: 0,
+    lastT: 0, countedThisRun: false
+  };
+  ps2GAlt = []; ps2GSet = []; ps2GThrust = [];
+  document.getElementById("btn2Launch").textContent = "Launch Trial";
+  renderPS2StagePills();
+  updatePS2Hud();
+  drawPS2Arena(); drawPS2Graph();
+}
+
+function togglePS2Flight() {
+  if (ps2Ended) resetPS2Flight();
+  if (!ps2Running) {
+    if (ps2Kp === 0 && ps2Ki === 0 && ps2Kd === 0) {
+      document.getElementById("ps2FlightStatusBox").textContent = "Please set Kp, Ki, and Kd above 0.00 before launching.";
+      return;
+    }
+    if (!ps2Sim.countedThisRun) {
+      ps2Sim.countedThisRun = true;
+      examState.ps2.launchedTrials = (examState.ps2.launchedTrials || 0) + 1;
+      saveLocalState();
+      updatePS2TrialBadge();
+    }
+    ps2Running = true; ps2Paused = false;
+    document.getElementById("btn2Launch").textContent = "Pause Flight";
+  } else {
+    ps2Paused = !ps2Paused;
+    document.getElementById("btn2Launch").textContent = ps2Paused ? "Resume Flight" : "Pause Flight";
+  }
+}
+
+function renderPS2StagePills() {
+  const bar = document.getElementById("ps2StageBar");
+  if (!bar || !ps2Sim) return;
+  bar.innerHTML = PS2_STAGES.map((st, i) => {
+    const cls = i < ps2Sim.stageIdx ? "badge-green" : (i === ps2Sim.stageIdx ? "badge-blue" : "badge-navy");
+    return `<span class="badge ${cls} mono" style="font-size:10px; padding:2px 7px;">${st.label}</span>`;
+  }).join("");
+}
+
+function getPS2Setpoint(st, s) {
+  if (!st.isLanding) return st.setpoint;
+  const elapsed = Math.max(0, ps2Time - s.stageStartTime);
+  const startAlt = s.stageStartAlt > 0.5 ? s.stageStartAlt : 20.0;
+  const flareAlt = 4.0, r1 = 1.6, r2 = 0.40;
+  const tF = Math.max(0, (startAlt - flareAlt) / r1);
+  if (elapsed <= tF) return Math.max(flareAlt, startAlt - r1 * elapsed);
+  return Math.max(0, flareAlt - r2 * (elapsed - tF));
+}
+function getPS2LandingVel(st, s) {
+  if (!st.isLanding) return 0;
+  const elapsed = Math.max(0, ps2Time - s.stageStartTime);
+  const startAlt = s.stageStartAlt > 0.5 ? s.stageStartAlt : 20.0;
+  const tF = Math.max(0, (startAlt - 4.0) / 1.6);
+  return elapsed <= tF ? -1.6 : -0.40;
+}
+
+function stepPS2Frame() {
+  const dt = 1 / 60;
+  const p = examParams.ps2;
+  const s = ps2Sim;
+  const st = PS2_STAGES[s.stageIdx];
+
+  // Wind gusts
+  ps2WindTimer += dt;
+  if (ps2WindTimer >= ps2NextWind) {
+    ps2Wind = (Math.random() * 4.4) - 2.2;
+    ps2WindDur = 1.1 + Math.random() * 1.4;
+    ps2WindTimer = 0;
+    ps2NextWind = 2.6 + Math.random() * 3.0;
+  }
+  const activeW = ps2WindTimer < ps2WindDur ? ps2Wind : 0;
+
+  // Mid-flight payload drop once drone reaches 30m stage & holds for 2.0s
+  if (st.dropPayload && !s.payloadDropped && s.holdTimer >= 2.0) {
+    s.payloadDropped = true;
+    s.mass = +(p.mFull - p.mPay).toFixed(2);
+    s.dropY = s.alt;
+    s.dropVel = 0;
+  }
+  if (s.payloadDropped && s.dropY > 0) {
+    s.dropVel -= 9.81 * dt;
+    s.dropY = Math.max(0, s.dropY + s.dropVel * dt);
+  }
+  if (st.deployGear && s.alt <= 22.0) s.gearOut = true;
+
+  const sp = getPS2Setpoint(st, s);
+  const vRef = getPS2LandingVel(st, s);
+  const err = sp - s.alt;
+
+  const P = ps2Kp * err;
+  const D = ps2Kd * (vRef - s.vel);
+  const prelimT = P + ps2Ki * s.integral + D;
+  const satLow = prelimT <= 0 && err < 0;
+  const satHigh = prelimT >= p.tMax && err > 0;
+  if (!st.isLanding || (!satLow && !satHigh)) {
+    const minInt = st.isLanding ? 0 : -45;
+    s.integral = Math.max(minInt, Math.min(45, s.integral + err * dt));
+  }
+  const I = ps2Ki * s.integral;
+  const T = Math.max(0, Math.min(p.tMax, P + I + D));
+  s.lastT = T;
+
+  const Fnet = T - s.mass * 9.81 - 0.15 * s.vel + activeW;
+  const az = Fnet / s.mass;
+  s.vel += az * dt;
+  s.alt += s.vel * dt;
+
+  if (s.alt < 0) {
+    s.alt = 0;
+    if (s.vel < 0) {
+      if (st.isLanding) s.touchdownVel = Math.abs(s.vel);
+      else if (Math.abs(s.vel) > 2.8 && ps2Time > 1.0) {
+        finishPS2Flight(true, `Ground crash (${Math.abs(s.vel).toFixed(2)} m/s) prior to landing stage`);
+        return;
+      }
+      s.vel = 0;
+    }
+  }
+  if (s.alt > 54) { s.alt = 54; if (s.vel > 0) s.vel = 0; }
+
+  // Directional overshoot & payload drop deviation tracking
+  if (!st.isLanding) {
+    const ov = sp >= s.stageStartAlt ? Math.max(0, s.alt - sp) : Math.max(0, sp - s.alt);
+    if (ov > s.maxOvershoot) s.maxOvershoot = ov;
+    if (st.dropPayload && s.payloadDropped) {
+      const dev = Math.abs(s.alt - 30);
+      if (dev > s.payloadDropMaxDev) s.payloadDropMaxDev = dev;
+    }
+  }
+
+  if (st.isLanding) {
+    if (s.alt <= 0.08 && ps2Time > s.stageStartTime + 0.5) {
+      const vt = Math.max(s.touchdownVel, Math.abs(s.vel));
+      s.touchdownVel = vt;
+      if (!s.gearOut) finishPS2Flight(true, "Landing gear not deployed");
+      else if (vt > 2.2) finishPS2Flight(true, `Hard landing crash (${vt.toFixed(2)} m/s > 2.2 m/s)`);
+      else finishPS2Flight(false, "Completed");
+      return;
+    }
+  } else {
+    const inBand = Math.abs(err) <= 1.2 && Math.abs(s.vel) <= 1.2;
+    s.inBand = inBand;
+    if (inBand) {
+      s.holdTimer += dt;
+      s.sseSamples.push(Math.abs(err));
+      if (s.holdTimer >= st.hold) {
+        s.stageSettleTimes.push(Math.max(0, (ps2Time - s.stageStartTime) - st.hold));
+        s.stageIdx++;
+        s.stageStartAlt = s.alt;
+        s.stageStartTime = ps2Time;
+        s.holdTimer = 0;
+        s.inBand = false;
+        renderPS2StagePills();
+      }
+    } else {
+      s.holdTimer = Math.max(0, s.holdTimer - dt * 0.5);
+    }
+  }
+
+  ps2Time += dt;
+  ps2Rotor += 0.35 + (T / p.tMax) * 0.45;
+  ps2GAlt.push(s.alt); ps2GSet.push(sp); ps2GThrust.push(T);
+  if (ps2GAlt.length > 900) { ps2GAlt.shift(); ps2GSet.shift(); ps2GThrust.shift(); }
+}
+
+function rankFlightQuality(f) {
+  if (!f || f.crashed) return -1;
+  // Internal comparison only (never displayed as marks to student)
+  const a = Math.max(0, 2 - Math.max(0, f.maxOvershoot - 0.6) * 0.45);
+  const b = Math.max(0, 1.5 - Math.max(0, f.avgSettle - 7.0) * 0.15);
+  const c = Math.max(0, 2 - Math.max(0, f.avgSSE - 0.2) * 1.8 - Math.max(0, f.payloadDropMaxDev - 1.5) * 0.25);
+  const d = f.touchdownVel <= 0.8 ? 1.5 : Math.max(0, 1.5 - (f.touchdownVel - 0.8));
+  return a + b + c + d;
+}
+
+function finishPS2Flight(crashed, note) {
+  ps2Running = false; ps2Ended = true;
+  document.getElementById("btn2Launch").textContent = "Launch New Trial";
+  const s = ps2Sim;
+  const avgSettle = s.stageSettleTimes.length ? s.stageSettleTimes.reduce((a, b) => a + b, 0) / s.stageSettleTimes.length : ps2Time;
+  const avgSSE = s.sseSamples.length ? s.sseSamples.reduce((a, b) => a + b, 0) / s.sseSamples.length : 1.0;
+
+  const rec = {
+    trialNum: examState.ps2.launchedTrials,
+    crashed, note,
+    kp: +ps2Kp.toFixed(2), ki: +ps2Ki.toFixed(2), kd: +ps2Kd.toFixed(2),
+    maxOvershoot: +s.maxOvershoot.toFixed(2),
+    avgSettle: +avgSettle.toFixed(2),
+    avgSSE: +avgSSE.toFixed(2),
+    payloadDropMaxDev: +s.payloadDropMaxDev.toFixed(2),
+    touchdownVel: +s.touchdownVel.toFixed(2)
+  };
+  examState.ps2.flightHistory.push(rec);
+  if (examState.ps2.flightHistory.length > 25) examState.ps2.flightHistory.shift();
+
+  if (!crashed && (!examState.ps2.bestFlight || rankFlightQuality(rec) >= rankFlightQuality(examState.ps2.bestFlight))) {
+    examState.ps2.bestFlight = rec;
+  }
+  saveLocalState();
+  pushExamSnapshotToCloud();
+  renderBestFlightSummary(crashed ? note : null);
+}
+
+function renderBestFlightSummary(crashNote) {
+  const box = document.getElementById("ps2FlightStatusBox");
+  const bf = examState.ps2.bestFlight;
+  if (crashNote) {
+    box.className = "notice-red";
+    box.innerHTML = `<strong>Trial Crashed:</strong> ${crashNote}. ` +
+      (bf ? `Best prior completed flight remains saved (TD=${bf.touchdownVel} m/s).` : "Adjust gains and retry.");
+  } else if (bf) {
+    box.className = "notice-blue";
+    box.innerHTML = `<strong>Best Recorded Flight (Trial #${bf.trialNum}):</strong> Overshoot ${bf.maxOvershoot}m | Drop Dev ${bf.payloadDropMaxDev}m | Touchdown ${bf.touchdownVel} m/s | Gains (${bf.kp}, ${bf.ki}, ${bf.kd}).`;
+  }
+}
+
+function updatePS2Hud() {
+  if (!ps2Sim) return;
+  const st = PS2_STAGES[ps2Sim.stageIdx];
+  const sp = getPS2Setpoint(st, ps2Sim);
+  document.getElementById("hud2Mass").textContent = ps2Sim.mass.toFixed(2) + " kg";
+  document.getElementById("hud2Thrust").textContent = ps2Sim.lastT.toFixed(1) + " N";
+  document.getElementById("hud2Alt").textContent = ps2Sim.alt.toFixed(2) + " m";
+  document.getElementById("hud2Vel").textContent = ps2Sim.vel.toFixed(2) + " m/s";
+  document.getElementById("hud2Set").textContent = sp.toFixed(1) + " m";
+  document.getElementById("hud2Hold").textContent = st.isLanding ? "LANDING" : `${ps2Sim.holdTimer.toFixed(1)} / ${st.hold.toFixed(1)} s`;
+  document.getElementById("hud2Payload").textContent = ps2Sim.payloadDropped ? "DROPPED" : "ATTACHED";
+  document.getElementById("hud2Payload").style.color = ps2Sim.payloadDropped ? "var(--green)" : "var(--amber)";
+  document.getElementById("hud2Gear").textContent = ps2Sim.gearOut ? "DEPLOYED" : "UP";
+}
+
+function drawPS2Arena() {
+  if (!ps2Sim || !resizeCanvas(cPS2Arena)) return;
+  const ctx = cPS2Arena.getContext("2d");
+  const W = cPS2Arena.width, H = cPS2Arena.height;
+  const gY = H - 28, topP = 20, maxA = 52;
+  const toY = a => gY - (a / maxA) * (gY - topP);
+
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#eef3f9"); bg.addColorStop(1, "#ffffff");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  ctx.font = "10px monospace";
+  for (let m = 0; m <= 50; m += 10) {
+    const y = toY(m);
+    ctx.strokeStyle = m === 0 ? "#94a3b8" : "#e2e8f0"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(42, y); ctx.lineTo(W, y); ctx.stroke();
+    ctx.fillStyle = "#52657a"; ctx.textAlign = "right"; ctx.fillText(m + "m", 36, y + 3);
+  }
+
+  ctx.fillStyle = "#dbe3ee"; ctx.fillRect(0, gY, W, H - gY);
+  const cx = W * 0.48;
+  ctx.fillStyle = "#0f2942"; ctx.fillRect(cx - 34, gY - 3, 68, 6);
+
+  const st = PS2_STAGES[ps2Sim.stageIdx];
+  const sp = getPS2Setpoint(st, ps2Sim);
+  const spY = toY(sp);
+  if (!st.isLanding) {
+    ctx.fillStyle = ps2Sim.inBand ? "rgba(21,128,61,0.14)" : "rgba(29,78,216,0.08)";
+    ctx.fillRect(42, toY(sp + 1.2), W - 42, toY(Math.max(0, sp - 1.2)) - toY(sp + 1.2));
+  }
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = "#b91c1c"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(42, spY); ctx.lineTo(W - 148, spY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Dropped Payload Package
+  if (ps2Sim.payloadDropped) {
+    const py = toY(ps2Sim.dropY);
+    ctx.fillStyle = "#b45309";
+    ctx.fillRect(cx - 7, py - 10, 14, 10);
+  }
+
+  // Drone
+  const dy = toY(ps2Sim.alt);
+  ctx.save(); ctx.translate(cx, dy);
+  ctx.strokeStyle = "#334155"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(26, 0); ctx.stroke();
+  ctx.fillStyle = "#0f2942"; ctx.fillRect(-11, -5, 22, 10);
+  if (!ps2Sim.payloadDropped) {
+    ctx.fillStyle = "#b45309"; ctx.fillRect(-6, 5, 12, 8);
+  }
+  [-22, 22].forEach((rx, i) => {
+    const bw = 11 * Math.abs(Math.cos(ps2Rotor + i)) + 3;
+    ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(rx - bw, -6); ctx.lineTo(rx + bw, -6); ctx.stroke();
+  });
+  if (ps2Sim.gearOut) {
+    ctx.strokeStyle = "#15803d"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-9, 5); ctx.lineTo(-14, 14); ctx.lineTo(-18, 14);
+    ctx.moveTo(9, 5); ctx.lineTo(14, 14); ctx.lineTo(18, 14);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Animated Hold Ring beside Drone
+  if (ps2Running && !st.isLanding && ps2Sim.holdTimer > 0.05) {
+    const prog = Math.min(1, ps2Sim.holdTimer / st.hold);
+    const rx = cx + 44, ry = dy, r = 13;
+    ctx.beginPath(); ctx.arc(rx, ry, r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fill();
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(rx, ry, r, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
+    ctx.strokeStyle = ps2Sim.inBand ? "#15803d" : "#1d4ed8"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#0f2942"; ctx.font = "bold 9px monospace"; ctx.textAlign = "left";
+    ctx.fillText(ps2Sim.holdTimer.toFixed(1) + "s", rx + 17, ry + 3);
+  }
+}
+
+function drawPS2Graph() {
+  if (!examParams || !resizeCanvas(cPS2Graph)) return;
+  const ctx = cPS2Graph.getContext("2d");
+  const W = cPS2Graph.width, H = cPS2Graph.height;
+  const pad = { l: 36, r: 34, t: 20, b: 14 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const tMax = examParams.ps2.tMax;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  ctx.font = "9px monospace";
+  for (let i = 0; i <= 4; i++) {
+    const gy = pad.t + (i / 4) * ph;
+    ctx.strokeStyle = "#f1f5f9";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+    ctx.fillStyle = "#1d4ed8"; ctx.textAlign = "right";
+    ctx.fillText((50 - i * 12.5).toFixed(0) + "m", pad.l - 4, gy + 3);
+    ctx.fillStyle = "#0f2942"; ctx.textAlign = "left";
+    ctx.fillText((tMax - i * (tMax / 4)).toFixed(0) + "N", pad.l + pw + 4, gy + 3);
+  }
+  if (ps2GAlt.length < 2) {
+    // Draw origin (0, 0) initial marker before launch
+    ctx.fillStyle = "#b91c1c";
+    ctx.beginPath(); ctx.arc(pad.l, pad.t + ph, 4.5, 0, Math.PI * 2); ctx.fill();
+    return;
+  }
+  const n = ps2GAlt.length;
+  function plot(arr, mx, col, dash) {
+    ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = 1.7; ctx.setLineDash(dash ? [5, 3] : []);
+    for (let i = 0; i < n; i++) {
+      const x = pad.l + (i / (n - 1)) * pw;
+      const y = pad.t + (1 - Math.max(0, Math.min(mx, arr[i])) / mx) * ph;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  plot(ps2GSet, 50, "#b91c1c", true);
+  plot(ps2GThrust, tMax, "#0f2942", false);
+  plot(ps2GAlt, 50, "#1d4ed8", false);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 7. PS3A: LIVE 3RD-ORDER RK4 STABILITY OSCILLOSCOPE
+// ════════════════════════════════════════════════════════════════════════════
+const cPS3A = document.getElementById("canvasPS3AScope");
+
+function updatePS3AScope() {
+  if (!examParams || !resizeCanvas(cPS3A)) return;
+  const K = parseFloat(document.getElementById("slSim3K").value) || 0;
+  document.getElementById("valSim3K").textContent = K.toFixed(1);
+
+  const { a2, a1 } = examParams.ps3a;
+  // Integrate y''' + a2*y'' + a1*y' + K*y = K (unit step) via RK4 over t in [0, 14s]
+  const dt = 0.015, steps = 900;
+  let y = 0, dy = 0, d2y = 0;
+  const pts = [];
+  let peaks = [];
+
+  function deriv(s0, s1, s2) {
+    return [s1, s2, K - a2 * s2 - a1 * s1 - K * s0];
+  }
+  for (let i = 0; i <= steps; i++) {
+    const t = i * dt;
+    const clampedY = Math.max(-4, Math.min(5, y));
+    pts.push({ t, y: clampedY });
+    if (K > 0 && i > 2 && pts[i - 1].y > pts[i - 2].y && pts[i - 1].y > clampedY && pts[i - 1].t > 1.5) {
+      peaks.push(pts[i - 1]);
+    }
+    if (K > 0) {
+      const k1 = deriv(y, dy, d2y);
+      const k2 = deriv(y + 0.5 * dt * k1[0], dy + 0.5 * dt * k1[1], d2y + 0.5 * dt * k1[2]);
+      const k3 = deriv(y + 0.5 * dt * k2[0], dy + 0.5 * dt * k2[1], d2y + 0.5 * dt * k2[2]);
+      const k4 = deriv(y + dt * k3[0], dy + dt * k3[1], d2y + dt * k3[2]);
+      y   += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+      dy  += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      d2y += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+      if (Math.abs(y) > 25) y = Math.sign(y) * 25;
+    }
+  }
+
+  // Estimate live period from last two peaks (observable oscilloscope measurement!)
+  let measTxt = K === 0 ? "K = 0.0 (At Origin 0,0) — Adjust K to test stability" : "Observing transient response...";
+  if (K > 0 && peaks.length >= 2) {
+    const pLast = peaks[peaks.length - 1], pPrev = peaks[peaks.length - 2];
+    const T_osc = pLast.t - pPrev.t;
+    const ratio = Math.abs(pLast.y - 1) / Math.max(0.001, Math.abs(pPrev.y - 1));
+    if (ratio < 0.94) measTxt = `Damped Oscillation (T ≈ ${T_osc.toFixed(2)} s)`;
+    else if (ratio <= 1.07) measTxt = `Sustained Oscillation! T_osc ≈ ${T_osc.toFixed(2)} s (ω ≈ ${(2 * Math.PI / T_osc).toFixed(2)} rad/s)`;
+    else measTxt = `Growing Instability! (Amplitude diverging)`;
+  }
+  document.getElementById("ps3aScopeRegime").textContent = measTxt;
+
+  // Draw Scope
+  const ctx = cPS3A.getContext("2d");
+  const W = cPS3A.width, H = cPS3A.height;
+  const pad = { l: 42, r: 16, t: 18, b: 28 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const tMax = steps * dt, yMin = -1.5, yMax = 3.5;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+
+  ctx.font = "10px monospace";
+  [-1, 0, 1, 2, 3].forEach(yv => {
+    const gy = pad.t + (1 - (yv - yMin) / (yMax - yMin)) * ph;
+    ctx.strokeStyle = yv === 0 ? "#64748b" : (yv === 1 ? "#94a3b8" : "#edf2f7");
+    ctx.lineWidth = yv === 0 || yv === 1 ? 1.3 : 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+    ctx.fillStyle = "#52657a"; ctx.textAlign = "right"; ctx.fillText(yv.toFixed(1), pad.l - 6, gy + 3);
+  });
+  for (let t = 0; t <= 13; t += 2) {
+    const gx = pad.l + (t / tMax) * pw;
+    ctx.strokeStyle = "#edf2f7";
+    ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = "#52657a"; ctx.textAlign = "center"; ctx.fillText(t + "s", gx, pad.t + ph + 16);
+  }
+
+  ctx.beginPath(); ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2.2;
+  pts.forEach((pt, idx) => {
+    const x = pad.l + (pt.t / tMax) * pw;
+    const clamped = Math.max(yMin, Math.min(yMax, pt.y));
+    const py = pad.t + (1 - (clamped - yMin) / (yMax - yMin)) * ph;
+    if (idx === 0) ctx.moveTo(x, py); else ctx.lineTo(x, py);
+  });
+  ctx.stroke();
+
+  // Origin (0, 0) reference marker
+  const yZero = pad.t + (1 - (0 - yMin) / (yMax - yMin)) * ph;
+  ctx.fillStyle = "#b91c1c";
+  ctx.beginPath(); ctx.arc(pad.l, yZero, 4.5, 0, Math.PI * 2); ctx.fill();
+}
+
+function lockPS3AScope() {
+  const K = +parseFloat(document.getElementById("slSim3K").value).toFixed(1);
+  const el = document.getElementById("p3aLockStatus");
+  if (K <= 0) {
+    el.textContent = "Increase gain K above 0 until sustained oscillations appear before capturing.";
+    el.style.color = "var(--red)";
+    return;
+  }
+  examState.ps3.simLocked = true;
+  examState.ps3.simK = K;
+  saveLocalState();
+  pushExamSnapshotToCloud();
+  el.textContent = `✓ Captured Marginal Stability Gain: K = ${K}`;
+  el.style.color = "var(--green)";
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 8. FORMULA SHEET, SUBMISSION, CRYPTOGRAPHIC SIGNING & .CUEXAM DOWNLOAD
+// ════════════════════════════════════════════════════════════════════════════
+function openFormulaModal() { document.getElementById("formulaModal").classList.remove("hidden"); }
+function closeFormulaModal() { document.getElementById("formulaModal").classList.add("hidden"); }
+
+function openSubmitModal() {
+  syncExamInputs();
+  const s = examState;
+  const p1Done = !!(s.ps1.kdc && s.ps1.tau && s.ps1.zeta && s.ps1.wn && s.ps1.simLocked);
+  const p2Done = !!(s.ps2.w0 && s.ps2.kpCalc && s.ps2.kdCalc && s.ps2.bestFlight);
+  const p3Done = !!(s.ps3.kcrit && s.ps3.b1 && s.ps3.c1Aux && s.ps3.w0 && s.ps3.verdict);
+  document.getElementById("submitChecklist").innerHTML =
+    `<strong>Pre-Submission Completion Check:</strong><br>` +
+    `• PS 1 (Time-Domain): ${p1Done ? "✓ Completed & Gimbal Locked" : "⚠ Some fields or Gimbal Lock pending"}<br>` +
+    `• PS 2 (PID Flight): ${p2Done ? "✓ Analytical + Completed Flight Recorded" : "⚠ Analytical entries or completed flight pending"}<br>` +
+    `• PS 3 (Routh-Hurwitz): ${p3Done ? "✓ 3rd & 4th-Order Entries Populated" : "⚠ Some Routh table or verdict fields pending"}`;
+  document.getElementById("submitModal").classList.remove("hidden");
+}
+function closeSubmitModal() { document.getElementById("submitModal").classList.add("hidden"); }
+
+async function finalizeExamSubmission(autoTriggered) {
+  closeSubmitModal();
+  syncExamInputs();
+  examActive = false;
+  if (timerInterval) clearInterval(timerInterval);
+
+  examState.submittedAt = new Date().toISOString();
+  examState.status = "SUBMITTED";
+  examState.autoSubmitted = !!autoTriggered;
+
+  // Compute tamper-evident SHA-256 signature matching faculty_grader.html byte-for-byte
+  const canonical = JSON.stringify({
+    roll: examState.roll, email: examState.email,
+    startedAt: examState.startedAt, submittedAt: examState.submittedAt,
+    violations: examState.violations || [],
+    ps1: examState.ps1, ps2: examState.ps2, ps3: examState.ps3
+  });
+  examState.signature = sha256Hex(SIGNING_SALT + "|" + canonical);
+
+  saveLocalState();
+  const synced = await pushExamSnapshotToCloud();
+
+  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
+  showSubmittedReceipt(synced);
+  downloadSignedSubmission();
+}
+
+function showSubmittedReceipt(syncedToCloud) {
+  document.getElementById("gatewayView").classList.add("hidden");
+  document.getElementById("examWorkbench").classList.add("hidden");
+  document.getElementById("lockoutOverlay").classList.add("hidden");
+  document.getElementById("submittedView").classList.remove("hidden");
+
+  document.getElementById("rcptName").textContent = examState.name;
+  document.getElementById("rcptRoll").textContent = examState.roll;
+  document.getElementById("rcptTime").textContent = new Date(examState.submittedAt).toLocaleString();
+  document.getElementById("rcptSync").textContent = syncedToCloud
+    ? "✓ Synced to Course Firebase Database + Local Signed Backup"
+    : "Offline Signed File Generated (.cuexam Backup)";
+  document.getElementById("rcptSig").textContent = examState.signature || "—";
+}
+
+function downloadSignedSubmission() {
+  if (!examState) return;
+  const blob = new Blob([JSON.stringify(examState, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${examState.roll}_ControlEng_FinalExam.cuexam`;
+  a.click();
+}
+
+// ── ANIMATION LOOP & BOOTSTRAP ─────────────────────────────────────────────
+function mainLoop() {
+  if (examActive && activeTab === 2) {
+    if (ps2Running && !ps2Paused && !ps2Ended && !terminalLocked) {
+      for (let i = 0; i < ps2Speed; i++) {
+        if (!ps2Running || ps2Ended) break;
+        stepPS2Frame();
+      }
+      updatePS2Hud();
+    }
+    drawPS2Arena();
+    drawPS2Graph();
+  }
+  requestAnimationFrame(mainLoop);
+}
+
+window.addEventListener("load", () => {
+  bindPS2GainControls();
+  initHybridFirebase();
+  requestAnimationFrame(mainLoop);
+});
+window.addEventListener("resize", () => {
+  if (!examActive) return;
+  if (activeTab === 1) { drawPS1AScope(); updatePS1BSim(); }
+  if (activeTab === 2) { drawPS2Arena(); drawPS2Graph(); }
+  if (activeTab === 3) { updatePS3AScope(); }
+});
+</script>
+</body>
+</html>
